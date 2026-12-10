@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UstazHub 130 — Мұғалімнің виртуалды кабинеті / Виртуальный кабинет учителя</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#4f46e5', 600: '#4338ca', 700: '#3730a3', 900: '#1e1b4b' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .card-hover { transition: transform .18s ease, box-shadow .18s ease; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -6px rgba(15, 23, 42, .12); }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulseSoft { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.85; } }
+    .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .anim-spin { animation: spinSlow 10s linear infinite; transform-origin: center; }
+    .anim-pulse { animation: pulseSoft 2.4s ease-in-out infinite; transform-origin: center; }
+    .flip-card { perspective: 1000px; }
+    .flip-inner { transition: transform 0.5s; transform-style: preserve-3d; position: relative; width: 100%; height: 100%; }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back { backface-visibility: hidden; position: absolute; inset: 0; border-radius: 1rem; display: flex; align-items: center; justify-content: center; padding: 0.75rem; text-align: center; }
+    .flip-back { transform: rotateY(180deg); }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+<div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+<div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 md:p-6 no-print">
+  <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 md:p-7 relative"></div>
+</div>
+
+<!-- LOGIN VIEW -->
+<div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-slate-900 to-emerald-950">
+  <div class="max-w-4xl w-full grid md:grid-cols-2 bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div class="p-8 md:p-10 bg-gradient-to-br from-indigo-600 to-indigo-800 text-white flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i> 1–11 СЫНЫП / КЛАССЫ
+          </span>
+          <div class="flex gap-1 bg-white/15 p-1 rounded-lg">
+            <button type="button" onclick="setLang('kz')" class="lang-btn-kz px-2.5 py-1 rounded text-xs font-bold">ҚАЗ</button>
+            <button type="button" onclick="setLang('ru')" class="lang-btn-ru px-2.5 py-1 rounded text-xs font-bold">РУС</button>
+          </div>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight mb-3" data-i18n="appTitle">UstazHub 130</h1>
+        <p class="text-indigo-100 text-sm leading-relaxed mb-6" data-i18n="loginHeroDesc">
+          1–11 сынып мұғалімдеріне арналған бірыңғай виртуалды кабинет: 10 000+ интерактивті ойын, 10 000+ әдіс-тәсіл, анимациялық көрнекіліктер, виртуалды зертхана, №130 бұйрық ҚМЖ және Ұстаз портфолиосы.
+        </p>
+      </div>
+      <div class="space-y-2.5 text-xs text-indigo-100 bg-white/10 rounded-2xl p-4">
+        <div class="font-bold text-white uppercase tracking-wider mb-1" data-i18n="demoAccountsTitle">Жылдам кіру / Быстрый вход:</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="fillLogin('admin','admin130')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300 transition">Директор / Завуч (admin)</button>
+          <button type="button" onclick="fillLogin('aigul','1234')" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 font-semibold transition">Мұғалім Айгүл (aigul)</button>
+          <button type="button" onclick="fillLogin('serik','1234')" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 font-semibold transition">Мұғалім Серік (serik)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-8 md:p-10 flex flex-col justify-center">
+      <h2 class="text-2xl font-bold text-slate-900 mb-1" data-i18n="loginTitle">Кабинетке кіру</h2>
+      <p class="text-sm text-slate-500 mb-6" data-i18n="loginSubtitle">Ұйымдастырушы берген логин мен құпиясөзді енгізіңіз</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="loginLabel">Логин</label>
+          <input id="login-username" type="text" required placeholder="aigul" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="passwordLabel">Құпиясөз / Пароль</label>
+          <input id="login-password" type="password" required placeholder="••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+        </div>
+        <div id="login-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 px-3 py-2 rounded-lg"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span data-i18n="loginBtn">Кіру / Войти</span>
+        </button>
+      </form>
+      <p class="mt-6 text-xs text-slate-400 text-center" data-i18n="loginFooterNote">Барлық деректер, ойындар, ҚМЖ және портфолио браузерде сақталады.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP SHELL -->
+<div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <header class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30 no-print">
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-slate-100 text-slate-700"><i data-lucide="menu" class="w-5 h-5"></i></button>
+      <span class="font-extrabold text-indigo-700 text-lg">UstazHub 130</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="setLang(state.lang === 'kz' ? 'ru' : 'kz')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">ҚАЗ / РУС</button>
+      <button type="button" onclick="logout()" class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+    </div>
+  </header>
+
+  <aside id="sidebar" class="hidden lg:flex flex-col w-72 bg-slate-900 text-slate-100 shrink-0 lg:sticky lg:top-0 lg:h-screen no-print z-30">
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center font-extrabold text-white shadow-lg">U</div>
+        <div>
+          <div class="font-extrabold text-base leading-tight">UstazHub 130</div>
+          <div class="text-[11px] text-slate-400" data-i18n="sidebarSub">Виртуалды кабинет 1–11</div>
+        </div>
+      </div>
+      <div class="flex gap-1 bg-slate-800 p-1 rounded-lg">
+        <button type="button" onclick="setLang('kz')" class="lang-btn-kz px-2 py-0.5 rounded text-[11px] font-bold">ҚАЗ</button>
+        <button type="button" onclick="setLang('ru')" class="lang-btn-ru px-2 py-0.5 rounded text-[11px] font-bold">РУС</button>
+      </div>
+    </div>
+
+    <div class="p-4 border-b border-slate-800 bg-slate-800/40">
+      <div class="flex items-center gap-3">
+        <div id="user-avatar" class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">А</div>
+        <div class="min-w-0">
+          <div id="user-fullname" class="font-semibold text-sm truncate">Мұғалім</div>
+          <div id="user-role-badge" class="text-xs text-emerald-400 truncate">Пән мұғалімі</div>
+        </div>
+      </div>
+    </div>
+
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"></nav>
+
+    <div class="p-3 border-t border-slate-800 space-y-2">
+      <button type="button" onclick="openAddResourceModal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span data-i18n="addOwnBtn">+ Ойын / Әдіс / Медиа қосу</span>
+      </button>
+      <div class="flex gap-2">
+        <button type="button" onclick="exportBackup()" class="flex-1 py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 flex items-center justify-center gap-1" title="Export JSON">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
+        </button>
+        <label class="flex-1 py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 flex items-center justify-center gap-1 cursor-pointer" title="Import JSON">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="logout()" class="py-2 px-3 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-xs flex items-center justify-center" title="Logout">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main-content" class="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden"></main>
+</div>
+
+<script>
+const I18N = {
+  kz: {
+    appTitle: "UstazHub 130",
+    sidebarSub: "Виртуалды кабинет 1–11",
+    loginHeroDesc: "1–11 сынып мұғалімдеріне арналған бірыңғай виртуалды кабинет: 10 000+ интерактивті ойын, 10 000+ әдіс-тәсіл, анимациялық көрнекіліктер, виртуалды зертхана, №130 бұйрық ҚМЖ және Ұстаз портфолиосы.",
+    demoAccountsTitle: "Жылдам кіру (Демо):",
+    loginTitle: "Кабинетке кіру",
+    loginSubtitle: "Ұйымдастырушы берген логин мен құпиясөзді енгізіңіз",
+    loginLabel: "Логин",
+    passwordLabel: "Құпиясөз",
+    loginBtn: "Кіру",
+    loginFooterNote: "Барлық деректер, ойындар, ҚМЖ және портфолио сақталады.",
+    addOwnBtn: "+ Ойын / Әдіс / Медиа қосу",
+    navDashboard: "Басты бет",
+    navGames: "Ойындар (10 000+)",
+    navGrouping: "Топқа бөлу & Ойын студиясы",
+    navMethods: "Әдіс-тәсілдер (10 000+)",
+    navVisuals: "Көрнекіліктер & Медиа (10 000+)",
+    navLabs: "Виртуалды зертхана",
+    navWeeks: "Пәндік апталықтар",
+    navKmzh: "ҚМЖ (№130 бұйрық)",
+    navPortfolio: "Ұстаз портфолиосы",
+    navAdmin: "Ұйымдастырушы панелі",
+    allSubjects: "Барлық пәндер",
+    allGrades: "Барлық сынып (1–11)",
+    allModes: "Барлық формат",
+    allPlatforms: "Барлық ойын түрі",
+    modeIndividual: "Жеке (1 оқушы)",
+    modePair: "Жұптық",
+    modeGroup: "Топтық",
+    modeClass: "Сыныппен",
+    searchPlaceholder: "Іздеу (атауы, тақырып, ойын түрі)...",
+    onlyMine: "Тек мен қосқандар",
+    onlyCustom: "Мұғалімдер қосқандары",
+    launchGame: "Ойнату (Интерактив)",
+    addToKmzh: "ҚМЖ-ға қосу",
+    viewDetails: "Ашу / Интерактив",
+    prevPage: "Алдыңғы",
+    nextPage: "Келесі",
+    saveSuccess: "Сәтті сақталды!",
+    loginError: "Логин немесе құпиясөз қате, не аккаунт бұғатталған.",
+    roleOrganizer: "Ұйымдастырушы (Директор/Завуч)",
+    roleTeacher: "Пән мұғалімі"
+  },
+  ru: {
+    appTitle: "UstazHub 130",
+    sidebarSub: "Виртуальный кабинет 1–11",
+    loginHeroDesc: "Единый виртуальный кабинет для учителей 1–11 классов: 10 000+ интерактивных игр, 10 000+ методов, анимированная наглядность, виртуальная лаборатория, КСП №130 и Портфолио учителя.",
+    demoAccountsTitle: "Быстрый вход (Демо):",
+    loginTitle: "Вход в кабинет",
+    loginSubtitle: "Введите логин и пароль, выданные организатором",
+    loginLabel: "Логин",
+    passwordLabel: "Пароль",
+    loginBtn: "Войти",
+    loginFooterNote: "Все данные, игры, КСП и портфолио сохраняются автоматически.",
+    addOwnBtn: "+ Добавить игру / метод / медиа",
+    navDashboard: "Главная панель",
+    navGames: "Игры (10 000+)",
+    navGrouping: "Деление на группы & Игры",
+    navMethods: "Методы и приёмы (10 000+)",
+    navVisuals: "Наглядность и Медиа (10 000+)",
+    navLabs: "Виртуальная лаборатория",
+    navWeeks: "Предметные недели",
+    navKmzh: "КСП / ҚМЖ (Приказ №130)",
+    navPortfolio: "Портфолио учителя",
+    navAdmin: "Панель организатора",
+    allSubjects: "Все предметы",
+    allGrades: "Все классы (1–11)",
+    allModes: "Любой формат",
+    allPlatforms: "Все форматы игр",
+    modeIndividual: "Индивидуально",
+    modePair: "В парах",
+    modeGroup: "В группах",
+    modeClass: "Весь класс",
+    searchPlaceholder: "Поиск (название, тема, формат)...",
+    onlyMine: "Только мои",
+    onlyCustom: "Добавленные учителями",
+    launchGame: "Играть (Интерактив)",
+    addToKmzh: "В КСП",
+    viewDetails: "Открыть / Интерактив",
+    prevPage: "Назад",
+    nextPage: "Вперёд",
+    saveSuccess: "Успешно сохранено!",
+    loginError: "Неверный логин или пароль, либо аккаунт заблокирован.",
+    roleOrganizer: "Организатор (Директор/Завуч)",
+    roleTeacher: "Учитель-предметник"
+  }
+};
+
+const SUBJECTS = [
+  { id: 'math', kz: 'Математика / Алгебра / Геометрия', ru: 'Математика / Алгебра / Геометрия' },
+  { id: 'kazakh', kz: 'Қазақ тілі мен әдебиеті', ru: 'Казахский язык и литература' },
+  { id: 'russian', kz: 'Орыс тілі мен әдебиеті', ru: 'Русский язык и литература' },
+  { id: 'english', kz: 'Ағылшын тілі', ru: 'Английский язык' },
+  { id: 'physics', kz: 'Физика', ru: 'Физика' },
+  { id: 'chemistry', kz: 'Химия', ru: 'Химия' },
+  { id: 'biology', kz: 'Биология / Жаратылыстану', ru: 'Биология / Естествознание' },
+  { id: 'informatics', kz: 'Информатика / Цифрлық сауаттылық', ru: 'Информатика / Цифровая грамотность' },
+  { id: 'history', kz: 'Қазақстан тарихы / Дүниежүзі тарихы', ru: 'История Казахстана / Всемирная история' },
+  { id: 'geography', kz: 'География', ru: 'География' },
+  { id: 'primary', kz: 'Бастауыш сынып (Әліппе, Дүниетану)', ru: 'Начальные классы (Обучение грамоте, Познание мира)' },
+  { id: 'arts', kz: 'Көркем еңбек / Музыка / Дене шынықтыру', ru: 'Худ. труд / Музыка / Физкультура' }
+];
+
+const GAME_FORMATS = [
+  { id: 'kahoot', name: 'Kahoot-викторина', icon: 'zap', color: 'from-purple-500 to-indigo-600' },
+  { id: 'wheel', name: 'Spin Wheel (Дөңгелек)', icon: 'disc', color: 'from-amber-500 to-orange-600' },
+  { id: 'memory', name: 'Memory Match (Жад)', icon: 'grid', color: 'from-emerald-500 to-teal-600' },
+  { id: 'anagram', name: 'Wordwall Анаграмма', icon: 'shuffle', color: 'from-pink-500 to-rose-600' },
+  { id: 'match', name: 'Сәйкестендіру (Пары)', icon: 'git-compare', color: 'from-cyan-500 to-blue-600' },
+  { id: 'truefalse', name: 'Блиц Ақиқат/Жалған', icon: 'check-circle', color: 'from-lime-500 to-emerald-600' },
+  { id: 'flashcards', name: '3D Флеш-карточка', icon: 'layers', color: 'from-indigo-500 to-blue-700' },
+  { id: 'jeopardy', name: 'Своя игра (Бәйге)', icon: 'trophy', color: 'from-violet-600 to-purple-800' },
+  { id: 'sorting', name: 'Сұрыптау (Себеттер)', icon: 'folder-kanban', color: 'from-orange-500 to-red-600' },
+  { id: 'escape', name: 'Escape Квест (Құлып)', icon: 'lock', color: 'from-slate-700 to-slate-900' },
+  { id: 'hangman', name: 'Сөз табу (Hangman)', icon: 'type', color: 'from-teal-500 to-emerald-700' },
+  { id: 'sprint', name: 'Жылдам есеп (Sprint)', icon: 'timer', color: 'from-red-500 to-rose-700' },
+  { id: 'timeline', name: 'Хронология (Реттеу)', icon: 'list-ordered', color: 'from-amber-600 to-yellow-700' },
+  { id: 'wordsearch', name: 'Сөз іздеу торы', icon: 'search', color: 'from-sky-500 to-indigo-700' },
+  { id: 'roulette', name: 'Блиц-Рулетка', icon: 'compass', color: 'from-fuchsia-500 to-purple-700' }
+];
+
+const STORAGE_KEY = 'ustazhub130_v2';
+const DEFAULT_DATA = {
+  users: [
+    { id: 'u_admin', username: 'admin', password: 'admin130', fullName: 'Директор / Завуч (Ұйымдастырушы)', subject: 'Әкімшілік / Администрация', role: 'organizer', active: true, createdAt: '2026-09-01' },
+    { id: 'u_aigul', username: 'aigul', password: '1234', fullName: 'Сәтбаева Айгүл Нұрланқызы', subject: 'Математика / Алгебра / Геометрия', role: 'teacher', active: true, createdAt: '2026-09-02' },
+    { id: 'u_serik', username: 'serik', password: '1234', fullName: 'Ахметов Серік Болатұлы', subject: 'Физика', role: 'teacher', active: true, createdAt: '2026-09-03' }
+  ],
+  customItems: [
+    {
+      id: 'c_1', type: 'game', format: 'kahoot', authorId: 'u_aigul', authorName: 'Сәтбаева Айгүл Нұрланқызы',
+      titleKz: '«Бөлшектер әлемі» командалық викторинасы', titleRu: 'Командная викторина «Мир дробей»',
+      subject: 'math', grade: 5, mode: 'group', platform: 'Kahoot-викторина',
+      descKz: '5-сыныпқа арналған бөлшектерді қосу мен азайту бойынша жылдамдыққа ойнайтын ойын.',
+      descRu: 'Скоростная игра на сложение и вычитание дробей для 5 класса.',
+      link: '', mediaData: '', createdAt: '2026-11-10'
+    },
+    {
+      id: 'c_2', type: 'method', authorId: 'u_serik', authorName: 'Ахметов Серік Болатұлы',
+      titleKz: '«Физикалық эстафета» белсенді әдісі', titleRu: 'Активный метод «Физическая эстафета»',
+      subject: 'physics', grade: 8, mode: 'group', platform: 'Топтық',
+      descKz: 'Оқушылар 3 топқа бөлініп, формулаларды тізбектеп шешеді. Әр дұрыс қадам келесі оқушыға беріледі.',
+      descRu: 'Ученики делятся на 3 группы и по цепочке решают задачи с формулами.',
+      link: '', mediaData: '', createdAt: '2026-11-12'
+    }
+  ],
+  customWords: {},
+  savedKmzh: [],
+  portfolios: {}
+};
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const parsed = JSON.parse(raw);
+    return {
+      users: parsed.users || DEFAULT_DATA.users,
+      customItems: parsed.customItems || [],
+      customWords: parsed.customWords || {},
+      savedKmzh: parsed.savedKmzh || [],
+      portfolios: parsed.portfolios || {}
+    };
+  } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+}
+
+function saveStore() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+  catch (e) { showToast(state.lang === 'kz' ? 'Жад толды, сурет өлшемін кішірейтіңіз.' : 'Память заполнена.', 'error'); }
+}
+
+let store = loadStore();
+let state = {
+  lang: 'kz', currentUser: null, activeTab: 'dashboard',
+  filters: {
+    game: { q: '', subject: 'all', grade: 'all', mode: 'all', format: 'all', scope: 'all', page: 1 },
+    method: { q: '', subject: 'all', grade: 'all', mode: 'all', format: 'all', scope: 'all', page: 1 },
+    visual: { q: '', subject: 'all', grade: 'all', mode: 'all', format: 'all', scope: 'all', page: 1 },
+    lab: { q: '', subject: 'all', grade: 'all', page: 1 }
+  },
+  studioMode: 'wheel', labMode: 'ohm', soundMuted: false, kmzhDraft: null, kmzhAttachments: []
+};
+
+try {
+  const sl = localStorage.getItem('ustazhub_lang'); if (sl === 'kz' || sl === 'ru') state.lang = sl;
+  const su = localStorage.getItem('ustazhub_uid'); if (su) { const u = store.users.find(x => x.id === su && x.active); if (u) state.currentUser = u; }
+} catch (e) {}
+
+/* ==========================================================================
+   SUBJECT-SPECIFIC SAMPLE WORDS/PAIRS FOR PLAYABLE GAMES (EDITABLE BY TEACHER!)
+   ========================================================================== */
+const TOPICS_BY_SUBJECT = {
+  math: [
+    ['Натурал сандар', 'Натуральные числа'], ['Жай бөлшектер', 'Обыкновенные дроби'], ['Ондық бөлшектер', 'Десятичные дроби'],
+    ['Пайыздар', 'Проценты'], ['Пропорция', 'Пропорция'], ['Сызықтық теңдеулер', 'Линейные уравнения'],
+    ['Квадрат теңдеулер', 'Квадратные уравнения'], ['Теңсіздіктер жүйесі', 'Системы неравенств'], ['Функция және график', 'Функция и график'],
+    ['Пифагор теоремасы', 'Теорема Пифагора'], ['Үшбұрыш ауданы', 'Площадь треугольника'], ['Шеңбер мен дөңгелек', 'Окружность и круг'],
+    ['Векторлар', 'Векторы'], ['Арифметикалық прогрессия', 'Арифметическая прогрессия'], ['Тригонометрия', 'Тригонометрия'],
+    ['Логарифмдер', 'Логарифмы'], ['Туынды', 'Производная'], ['Интеграл', 'Интеграл'],
+    ['Ықтималдықтар теориясы', 'Теория вероятностей'], ['Стереометрия: Призма', 'Стереометрия: Призма']
+  ],
+  kazakh: [
+    ['Фонетика: Дауысты дыбыстар', 'Фонетика: Гласные звуки'], ['Үндестік заңы', 'Закон сингармонизма'], ['Буын түрлері', 'Типы слогов'],
+    ['Зат есім', 'Имя существительное'], ['Сын есім', 'Имя прилагательное'], ['Сан есім', 'Имя числительное'],
+    ['Етістік шақтары', 'Времена глагола'], ['Есімдік', 'Местоимение'], ['Сөз тіркесі', 'Словосочетание'],
+    ['Сөйлем мүшелері', 'Члены предложения'], ['Абай Құнанбаев мұрасы', 'Наследие Абая'], ['Ыбырай Алтынсарин әңгімелері', 'Рассказы Алтынсарина'],
+    ['Мұхтар Әуезов: Абай жолы', 'М. Ауэзов: Путь Абая'], ['Шешендік сөздер', 'Ораторское искусство'], ['Мақал-мәтелдер', 'Пословицы и поговорки'],
+    ['Фразеологизмдер', 'Фразеологизмы'], ['Синоним мен Антоним', 'Синонимы и Антонимы'], ['Пунктуация', 'Пунктуация']
+  ],
+  russian: [
+    ['Имя существительное', 'Имя существительное'], ['Глагол и спряжение', 'Глагол и спряжение'], ['Причастие и деепричастие', 'Причастие и деепричастие'],
+    ['Сложносочинённое предложение', 'Сложносочинённое предложение'], ['Сложноподчинённое предложение', 'Сложноподчинённое предложение'],
+    ['А.С. Пушкин: Лирика', 'А.С. Пушкин: Лирика'], ['М.Ю. Лермонтов', 'М.Ю. Лермонтов'], ['Л.Н. Толстой', 'Л.Н. Толстой'],
+    ['Орфография: Корни слов', 'Орфография: Корни слов'], ['Лексика и фразеология', 'Лексика и фразеология'], ['Стили речи', 'Стили речи'], ['Прямая речь', 'Прямая речь']
+  ],
+  english: [
+    ['Present Simple & Continuous', 'Present Simple & Continuous'], ['Past Simple vs Present Perfect', 'Past Simple vs Present Perfect'],
+    ['Future Forms (Will / Going to)', 'Future Forms'], ['Modal Verbs', 'Modal Verbs'], ['Conditionals (If-clauses)', 'Conditionals'],
+    ['Passive Voice', 'Passive Voice'], ['Reported Speech', 'Reported Speech'], ['Travel & Holidays', 'Travel & Holidays'],
+    ['Science & Technology', 'Science & Technology'], ['Environment & Ecology', 'Environment & Ecology'], ['Professions & Future', 'Professions'], ['Idioms & Phrasal Verbs', 'Idioms & Phrasal Verbs']
+  ],
+  physics: [
+    ['Бірқалыпты қозғалыс', 'Равномерное движение'], ['Үдеу және кинематика', 'Ускорение и кинематика'], ['Ньютон заңдары', 'Законы Ньютона'],
+    ['Ауырлық күші және салмақ', 'Сила тяжести и вес'], ['Архимед заңы', 'Закон Архимеда'], ['Жұмыс және қуат', 'Работа и мощность'],
+    ['Энергияның сақталу заңы', 'Закон сохранения энергии'], ['Термодинамика негіздері', 'Основы термодинамики'], ['Электростатика: Кулон заңы', 'Электростатика'],
+    ['Ом заңы (Тізбек бөлігі)', 'Закон Ома'], ['Магнит өрісі', 'Магнитное поле'], ['Оптика: Жарықтың сынуы', 'Оптика: Преломление'],
+    ['Толқындар мен дыбыс', 'Волны и звук'], ['Кванттық физика', 'Квантовая физика'], ['Ядролық реакциялар', 'Ядерные реакции']
+  ],
+  chemistry: [
+    ['Атом құрылысы', 'Строение атома'], ['Периодтық жүйе', 'Периодическая система'], ['Химиялық байланыс', 'Химическая связь'],
+    ['Моль және Авогадро саны', 'Моль и число Авогадро'], ['Тотығу-тотықсыздану', 'ОВР реакции'], ['Қышқылдар мен негіздер', 'Кислоты и основания'],
+    ['Тұздар гидролизі', 'Гидролиз солей'], ['Металдар белсенділігі', 'Ряд активности металлов'], ['Көмірсутектер (Алкандар)', 'Углеводороды'],
+    ['Спирттер мен карбон қышқылдары', 'Спирты и кислоты'], ['Полимерлер', 'Полимеры'], ['Ерітінділер концентрациясы', 'Концентрация растворов']
+  ],
+  biology: [
+    ['Жасуша құрылысы', 'Строение клетки'], ['Митоз және Мейоз', 'Митоз и Мейоз'], ['Фотосинтез процесі', 'Фотосинтез'],
+    ['Тыныс алу жүйесі', 'Дыхательная система'], ['Қанайналым жүйесі', 'Кровеносная система'], ['Жүйке жүйесі', 'Нервная система'],
+    ['ДНҚ және Генетика', 'ДНК и Генетика'], ['Мендель заңдары', 'Законы Менделя'], ['Эволюция теориясы', 'Теория эволюции'],
+    ['Экожүйе және қоректік тізбек', 'Экосистема и цепи питания'], ['Бактериялар мен вирустар', 'Бактерии и вирусы'], ['Өсімдіктер әлемі', 'Мир растений']
+  ],
+  informatics: [
+    ['Ақпаратты өлшеу (Бит, Байт)', 'Измерение информации'], ['Санау жүйелері (2-лік, 16-лық)', 'Системы счисления'], ['Компьютер архитектурасы', 'Архитектура ПК'],
+    ['Алгоритм және блок-сызба', 'Алгоритмы и блок-схемы'], ['Python: Шартты оператор', 'Python: Условия (if/else)'], ['Python: Циклдер (for/while)', 'Python: Циклы'],
+    ['Деректер қоры (SQL)', 'Базы данных (SQL)'], ['HTML / CSS веб-дизайн', 'HTML / CSS веб-дизайн'], ['Киберқауіпсіздік', 'Кибербезопасность'], ['Жасанды интеллект', 'Искусственный интеллект']
+  ],
+  history: [
+    ['Сақ тайпалары', 'Саки и их культура'], ['Ғұндар мемлекеті', 'Государство гуннов'], ['Түрік қағанаты', 'Тюркский каганат'],
+    ['Ұлы Жібек жолы', 'Великий Шёлковый путь'], ['Алтын Орда дәуірі', 'Эпоха Золотой Орды'], ['Қазақ хандығының құрылуы', 'Образование Казахского ханства'],
+    ['Абылай хан саясаты', 'Политика Абылай хана'], ['Алаш қозғалысы', 'Движение Алаш'], ['Тәуелсіз Қазақстан (1991)', 'Независимый Казахстан'],
+    ['Ежелгі Грекия мен Рим', 'Древняя Греция и Рим'], ['Қайта өрлеу дәуірі', 'Эпоха Возрождения'], ['XX ғасыр тарихы', 'История XX века']
+  ],
+  geography: [
+    ['Жердің ішкі құрылысы', 'Внутреннее строение Земли'], ['Литосфералық тақталар', 'Литосферные плиты'], ['Атмосфера және климат', 'Атмосфера и климат'],
+    ['Дүниежүзілік мұхит', 'Мировой океан'], ['Қазақстанның табиғат зоналары', 'Природные зоны Казахстана'], ['Каспий және Арал теңіздері', 'Каспий и Арал'],
+    ['Демография және халық', 'Демография и население'], ['Экономикалық география', 'Экономическая география'], ['Картография және масштаб', 'Картография и масштаб'], ['Экологиялық мәселелер', 'Экологические проблемы']
+  ],
+  primary: [
+    ['Әліппе: Дауысты дыбыстар', 'Букварь: Гласные'], ['Қосу және азайту (1–20)', 'Сложение и вычитание'], ['Көбейту кестесі', 'Таблица умножения'],
+    ['Уақыт және сағат', 'Время и часы'], ['Жыл мезгілдері', 'Времена года'], ['Өсімдіктер мен жануарлар', 'Растения и животные'],
+    ['Жолда жүру ережесі', 'Правила дорожного движения'], ['Менің Отаным — Қазақстан', 'Моя Родина — Казахстан'], ['Геометриялық фигуралар', 'Геометрические фигуры'], ['Отбасы құндылықтары', 'Семейные ценности']
+  ],
+  arts: [
+    ['Түстер үйлесімі (Спектр)', 'Цветовой спектр'], ['Қазақ ою-өрнектері', 'Казахские орнаменты'], ['Перспектива және композиция', 'Перспектива и композиция'],
+    ['Нота сауаты', 'Нотная грамота'], ['Қазақтың ұлттық аспаптары', 'Национальные инструменты'], ['Қолөнер және ағаш ою', 'Ремесло и резьба'],
+    ['Спорт түрлері', 'Виды спорта'], ['Салауатты өмір салты', 'Здоровый образ жизни']
+  ]
+};
+
+function hashSeed(n) {
+  return ((n * 2654435761) >>> 0);
+}
+
+function getItemWords(itemId, subject, seedOverride) {
+  if (store.customWords[itemId] && store.customWords[itemId].length) return store.customWords[itemId];
+  const rawSeed = seedOverride || parseInt(String(itemId).split('_').pop(), 10) || 1;
+  const h = hashSeed(rawSeed);
+  const topics = TOPICS_BY_SUBJECT[subject] || TOPICS_BY_SUBJECT.math;
+  const topic = topics[h % topics.length];
+  const tName = state.lang === 'kz' ? topic[0] : topic[1];
+
+  // Procedurally generate 6 unique pairs per seed!
+  if (subject === 'math' || subject === 'primary') {
+    const a = (h % 19) + 2, b = ((h >>> 4) % 15) + 3, c = ((h >>> 8) % 9) + 2;
+    const xVal = ((h >>> 12) % 12) + 2;
+    return [
+      `${a} × ${b}|${a * b}`,
+      `${a * c + b} − ${b}|${a * c}`,
+      `${c}x + ${b} = ${c * xVal + b}|x = ${xVal}`,
+      `${(h % 5 + 1) * 10}% от ${b * 10}|${(h % 5 + 1) * b}`,
+      `S (${a}×${c})|${a * c}`,
+      `${tName}: №${(rawSeed % 99) + 1}|${a + b + c}`
+    ];
+  }
+  if (subject === 'physics') {
+    const u = ((h % 12) + 2) * 2, r = (h % 5) + 2, m = (h % 9) + 2, a = (h % 6) + 2, v = (h % 15) + 5, t = (h % 6) + 2;
+    return [
+      `U=${u}В, R=${r}Ом → I=?|${(u / r).toFixed(1)} А`,
+      `m=${m}кг, a=${a}м/с² → F=?|${m * a} Н`,
+      `v=${v}м/с, t=${t}с → S=?|${v * t} м`,
+      `m=${m}кг (g=10) → P=?|${m * 10} Н`,
+      `I=${r}А, U=${u}В → P=?|${u * r} Вт`,
+      `${tName}|№${(rawSeed % 50) + 1}`
+    ];
+  }
+  if (subject === 'chemistry') {
+    const elems = [['H', 'Сутек (1)'], ['C', 'Көміртек (6)'], ['N', 'Азот (7)'], ['O', 'Оттек (8)'], ['Na', 'Натрий (11)'], ['Mg', 'Магний (12)'], ['Al', 'Алюминий (13)'], ['S', 'Күкірт (16)'], ['Cl', 'Хлор (17)'], ['Ca', 'Кальций (20)'], ['Fe', 'Темір (26)'], ['Cu', 'Мыс (29)'], ['Au', 'Алтын (79)']];
+    const out = [];
+    for (let k = 0; k < 6; k++) { const e = elems[(h + k * 3) % elems.length]; out.push(`${e[0]} (${tName.split(' ')[0]})|${e[1]}`); }
+    return out;
+  }
+  if (subject === 'english') {
+    const vocab = [['Discovery', 'Жаңалық / Открытие'], ['Environment', 'Қоршаған орта / Среда'], ['Knowledge', 'Білім / Знание'], ['Algorithm', 'Алгоритм'], ['Achievement', 'Жетістік / Достижение'], ['Creativity', 'Шығармашылық / Творчество'], ['Research', 'Зерттеу / Исследование'], ['Solution', 'Шешім / Решение'], ['Freedom', 'Бостандық / Свобода'], ['Energy', 'Энергия'], ['Galaxy', 'Галактика'], ['Molecule', 'Молекула']];
+    const out = [];
+    for (let k = 0; k < 6; k++) { const v = vocab[(h + k * 5) % vocab.length]; out.push(`${v[0]}|${v[1]}`); }
+    return out;
+  }
+  if (subject === 'informatics') {
+    const num = (h % 31) + 5;
+    return [
+      `${num} (10) → (2)|${num.toString(2)}`,
+      `${(h % 8) + 1} байт|${((h % 8) + 1) * 8} бит`,
+      `CPU (${tName.split(' ')[0]})|Процессор`,
+      `RAM|Жедел жады`,
+      `HTML|Веб-белгілеу тілі`,
+      `Python print(${num})|${num}`
+    ];
+  }
+  // General unique topic-based pairs for Kazakh, Russian, Biology, History, Geography, Arts
+  const otherTopics = TOPICS_BY_SUBJECT[subject] || TOPICS_BY_SUBJECT.history;
+  const out = [];
+  for (let k = 0; k < 6; k++) {
+    const tp = otherTopics[(h + k * 3) % otherTopics.length];
+    const label = state.lang === 'kz' ? tp[0] : tp[1];
+    out.push(`${label} (#${(rawSeed + k) % 99 + 1})|${tName.split(':')[0]}`);
+  }
+  return out;
+}
+
+/* ==========================================================================
+   UNIQUE PROCEDURAL ANIMATED SVG VISUAL AID GENERATOR (10,000+ DISTINCT!)
+   ========================================================================== */
+function getAnimatedVisualSVG(subject, title, animOn = true, seed = 1) {
+  const h = hashSeed(seed || 1);
+  const layout = h % 6; // 6 distinct visual architectures!
+  const palettes = [
+    ['#1e1b4b', '#4f46e5', '#38bdf8', '#facc15'],
+    ['#064e3b', '#10b981', '#34d399', '#fde047'],
+    ['#3b0764', '#9333ea', '#f472b6', '#38bdf8'],
+    ['#7c2d12', '#ea580c', '#fbbf24', '#fef08a'],
+    ['#0f172a', '#0284c7', '#22d3ee', '#a7f3d0'],
+    ['#881337', '#e11d48', '#fb7185', '#fde68a']
+  ];
+  const [bg, c1, c2, c3] = palettes[(h >>> 3) % palettes.length];
+  const clsSpin = animOn ? 'anim-spin' : '', clsFloat = animOn ? 'anim-float' : '', clsPulse = animOn ? 'anim-pulse' : '';
+  const shortTitle = (title || subject).slice(0, 24);
+  const n1 = (h % 90) + 10, n2 = ((h >>> 5) % 80) + 15, n3 = ((h >>> 9) % 70) + 20;
+
+  if (layout === 0) {
+    // Orbit / Atom / System Diagram
+    return `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-xl p-2" style="background:${bg}">
+      <circle cx="130" cy="65" r="12" fill="${c3}" class="${clsPulse}"/>
+      <ellipse cx="130" cy="65" rx="62" ry="22" fill="none" stroke="${c2}" stroke-width="1.8" transform="rotate(${(h % 50) + 15} 130 65)"/>
+      <ellipse cx="130" cy="65" rx="62" ry="22" fill="none" stroke="${c1}" stroke-width="1.8" transform="rotate(-${(h % 50) + 15} 130 65)"/>
+      <g class="${clsSpin}" style="transform-origin:130px 65px;"><circle cx="192" cy="65" r="5" fill="${c2}"/><circle cx="68" cy="65" r="5" fill="${c3}"/></g>
+      <text x="12" y="18" fill="#e2e8f0" font-size="9" font-weight="bold">${shortTitle}</text>
+      <text x="12" y="122" fill="${c2}" font-size="8">#${seed} • ${n1}%</text>
+    </svg>`;
+  }
+  if (layout === 1) {
+    // Dynamic Bar Chart Infographic
+    return `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-xl p-2" style="background:${bg}">
+      <rect x="30" y="${110 - n1 * 0.7}" width="32" height="${n1 * 0.7}" rx="6" fill="${c1}" class="${clsFloat}"/>
+      <rect x="85" y="${110 - n2 * 0.7}" width="32" height="${n2 * 0.7}" rx="6" fill="${c2}" class="${clsPulse}"/>
+      <rect x="140" y="${110 - n3 * 0.7}" width="32" height="${n3 * 0.7}" rx="6" fill="${c3}" class="${clsFloat}"/>
+      <rect x="195" y="40" width="32" height="70" rx="6" fill="#fff" fill-opacity="0.25"/>
+      <text x="12" y="18" fill="#fff" font-size="9" font-weight="bold">${shortTitle}</text>
+      <text x="38" y="124" fill="#cbd5e1" font-size="8">${n1}</text><text x="93" y="124" fill="#cbd5e1" font-size="8">${n2}</text><text x="148" y="124" fill="#cbd5e1" font-size="8">${n3}</text>
+    </svg>`;
+  }
+  if (layout === 2) {
+    // Venn / Comparison Diagram
+    return `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-xl p-2" style="background:${bg}">
+      <circle cx="100" cy="70" r="38" fill="${c1}" fill-opacity="0.55" stroke="${c2}" stroke-width="2" class="${clsFloat}"/>
+      <circle cx="160" cy="70" r="38" fill="${c3}" fill-opacity="0.45" stroke="#fff" stroke-width="2" class="${clsPulse}"/>
+      <text x="78" y="74" fill="#fff" font-size="11" font-weight="bold">A:${n1}</text>
+      <text x="165" y="74" fill="#fff" font-size="11" font-weight="bold">B:${n2}</text>
+      <text x="12" y="18" fill="#fff" font-size="9" font-weight="bold">${shortTitle}</text>
+    </svg>`;
+  }
+  if (layout === 3) {
+    // Mind-Map / Cluster Nodes
+    return `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-xl p-2" style="background:${bg}">
+      <line x1="130" y1="68" x2="55" y2="38" stroke="${c2}" stroke-width="2"/><line x1="130" y1="68" x2="205" y2="38" stroke="${c2}" stroke-width="2"/>
+      <line x1="130" y1="68" x2="55" y2="105" stroke="${c3}" stroke-width="2"/><line x1="130" y1="68" x2="205" y2="105" stroke="${c3}" stroke-width="2"/>
+      <circle cx="130" cy="68" r="20" fill="${c1}" stroke="#fff" stroke-width="2" class="${clsPulse}"/>
+      <circle cx="55" cy="38" r="12" fill="${c2}" class="${clsFloat}"/><circle cx="205" cy="38" r="12" fill="${c2}" class="${clsFloat}"/>
+      <circle cx="55" cy="105" r="12" fill="${c3}"/><circle cx="205" cy="105" r="12" fill="${c3}"/>
+      <text x="12" y="18" fill="#fff" font-size="9" font-weight="bold">${shortTitle}</text>
+    </svg>`;
+  }
+  if (layout === 4) {
+    // Pyramid / Hierarchy Steps
+    return `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-xl p-2" style="background:${bg}">
+      <polygon points="130,26 165,56 95,56" fill="${c3}" class="${clsPulse}"/>
+      <polygon points="90,60 170,60 190,88 70,88" fill="${c2}"/>
+      <polygon points="65,92 195,92 215,118 45,118" fill="${c1}"/>
+      <text x="12" y="18" fill="#fff" font-size="9" font-weight="bold">${shortTitle}</text>
+    </svg>`;
+  }
+  // Geometric / Wave Function Diagram
+  return `<svg viewBox="0 0 260 130" class="w-full h-32 rounded-xl p-2" style="background:${bg}">
+    <path d="M20,75 Q70,${20 + (h % 30)} 130,75 T240,75" fill="none" stroke="${c3}" stroke-width="3.5" class="${clsFloat}"/>
+    <circle cx="75" cy="60" r="7" fill="${c2}" class="${clsPulse}"/><circle cx="185" cy="90" r="7" fill="${c1}" class="${clsPulse}"/>
+    <text x="12" y="18" fill="#fff" font-size="9" font-weight="bold">${shortTitle}</text>
+    <text x="12" y="122" fill="#cbd5e1" font-size="8">f(x) • #${seed}</text>
+  </svg>`;
+}
+
+/* ==========================================================================
+   CATALOG GENERATOR (10,000+ UNIQUE ITEMS PER CATEGORY)
+   ========================================================================== */
+const GAME_ROOTS_KZ = ['Блиц-турнир', 'Сәттілік дөңгелегі', 'Миллион кімге бұйырады?', 'Жұпты тап', 'Кім жылдам?', 'Сөзжұмбақ шебері', 'Ғажайып алаң', 'Құпия сандық', 'Адасқан әріптер', 'Формулалар шайқасы', 'Тарихи квест', 'Білім бәйгесі', 'Зерттеуші лабиринті', 'Сәйкестендіру марафоны', 'Баспалдақ ойыны', 'Эстафета', 'Логикалық калейдоскоп', 'Карталар дуэлі', 'Кроссенс-жұмбақ', 'Миға шабуыл'];
+const GAME_ROOTS_RU = ['Блиц-турнир', 'Колесо фортуны', 'Кто хочет стать миллионером?', 'Найди пару', 'Кто быстрее?', 'Мастер кроссворда', 'Поле чудес', 'Секретный сундук', 'Перепутанные буквы', 'Битва формул', 'Исторический квест', 'Байга знаний', 'Лабиринт исследователя', 'Марафон соответствий', 'Лесенка знаний', 'Эстафета', 'Логический калейдоскоп', 'Дуэль карточек', 'Кроссенс-загадка', 'Мозговой штурм'];
+const METHOD_ROOTS_KZ = ['«Джигсо» (Jigsaw)', '«INSERT» түртіп алу', '«Блум түймедағы»', '«ФИШБОУН» (Балық қаңқасы)', '«Синквейн» бес жолды өлең', '«Кластер» құрастыру', '«ПОПС формуласы»', '«Ыстық орындық»', '«Қар кесегі»', '«Айналмалы бекеттер»', '«6 қалпақ» (Э. де Боно)', '«Венн диаграммасы»', '«SWOT-талдау»', '«Ашық микрофон»', '«Серпілген сауал»', '«Конверттегі сұрақ»', '«Микрафон» әдісі', '«Кубизм» стратегиясы', '«РАФТ» рөлдік әдісі', '«БББ кестесі» (ЗХУ)'];
+const METHOD_ROOTS_RU = ['«Джигсо» (Jigsaw)', 'Приём «INSERT»', '«Ромашка Блума»', '«Фишбоун» (Рыбья кость)', '«Синквейн»', '«Кластер»', '«ПОПС-формула»', '«Горячий стул»', '«Снежный ком»', '«Станции по кругу»', '«Шесть шляп мышления»', '«Диаграмма Венна»', '«SWOT-анализ»', '«Открытый микрофон»', '«Перекрёстный опрос»', '«Вопрос в конверте»', '«Микрофон»', '«Кубизм»', '«РАФТ»', 'Таблица «ЗХУ»'];
+const VISUAL_ROOTS_KZ = ['Анимациялық сызба', 'Тірек конспект', '3D-диаграмма', 'Таймлайн', 'Инфографика', 'Флеш-карточка', 'Кесте-анықтамалық', 'Блок-сызба', 'Иллюстрация', 'Зертханалық постер'];
+const VISUAL_ROOTS_RU = ['Анимированная схема', 'Опорный конспект', '3D-диаграмма', 'Лента времени', 'Инфографика', 'Флеш-карточка', 'Таблица-справочник', 'Блок-схема', 'Иллюстрация', 'Лабораторный постер'];
+const STAGES_KZ = ['Сабақтың басы (Қызығушылықты ояту)', 'Сабақтың ортасы (Мағынаны ашу)', 'Бекіту кезеңі', 'Сабақтың соңы (Рефлексия)', 'Саралау тапсырмасы'];
+const STAGES_RU = ['Начало урока (Вызов)', 'Середина урока (Осмысление)', 'Закрепление', 'Конец урока (Рефлексия)', 'Дифференциация'];
+
+function getCatalogItem(type, index1Based) {
+  const h = hashSeed(index1Based);
+  const subj = SUBJECTS[h % SUBJECTS.length];
+  const topics = TOPICS_BY_SUBJECT[subj.id] || TOPICS_BY_SUBJECT.math;
+  const topic = topics[(h >>> 4) % topics.length];
+  const grade = ((h >>> 8) % 11) + 1;
+  const modes = ['individual', 'pair', 'group', 'class'];
+  const mode = modes[(h >>> 12) % modes.length];
+  const fmt = GAME_FORMATS[(h >>> 15) % GAME_FORMATS.length];
+  const stageIdx = (h >>> 18) % STAGES_KZ.length;
+
+  if (type === 'game') {
+    const rIdx = (h >>> 2) % GAME_ROOTS_KZ.length;
+    return {
+      id: `sys_game_${index1Based}`, type: 'game', isSystem: true, seed: index1Based, format: fmt.id,
+      titleKz: `${GAME_ROOTS_KZ[rIdx]}: «${topic[0]}» (${grade}-сынып, №${index1Based})`,
+      titleRu: `${GAME_ROOTS_RU[rIdx]}: «${topic[1]}» (${grade} класс, №${index1Based})`,
+      subject: subj.id, grade, mode, platform: fmt.name,
+      descKz: `${grade}-сынып, «${subj.kz.split('/')[0].trim()}» пәні, «${topic[0]}» тақырыбы бойынша бірегей ${fmt.name} ойыны.`,
+      descRu: `Уникальная игра ${fmt.name} для ${grade} класса по теме «${topic[1]}» (${subj.ru.split('/')[0].trim()}).`
+    };
+  }
+  if (type === 'method') {
+    const rIdx = (h >>> 2) % METHOD_ROOTS_KZ.length;
+    return {
+      id: `sys_method_${index1Based}`, type: 'method', isSystem: true, seed: index1Based,
+      titleKz: `${METHOD_ROOTS_KZ[rIdx]} — «${topic[0]}» (${grade}-сынып, №${index1Based})`,
+      titleRu: `${METHOD_ROOTS_RU[rIdx]} — «${topic[1]}» (${grade} класс, №${index1Based})`,
+      subject: subj.id, grade, mode, platform: STAGES_KZ[stageIdx],
+      descKz: `«${topic[0]}» тақырыбын «${STAGES_KZ[stageIdx]}» кезеңінде оқытуға арналған бірегей педагогикалық әдіс.`,
+      descRu: `Уникальный педагогический приём для темы «${topic[1]}» на этапе «${STAGES_RU[stageIdx]}».`
+    };
+  }
+  const rIdx = (h >>> 2) % VISUAL_ROOTS_KZ.length;
+  return {
+    id: `sys_visual_${index1Based}`, type: 'visual', isSystem: true, seed: index1Based,
+    titleKz: `${VISUAL_ROOTS_KZ[rIdx]}: «${topic[0]}» (${grade}-сынып, №${index1Based})`,
+    titleRu: `${VISUAL_ROOTS_RU[rIdx]}: «${topic[1]}» (${grade} класс, №${index1Based})`,
+    subject: subj.id, grade, mode, platform: 'Animated SVG',
+    descKz: `${grade}-сынып «${topic[0]}» тақырыбына арналған бірегей анимациялық көрнекілік.`,
+    descRu: `Уникальное анимированное наглядное пособие по теме «${topic[1]}» для ${grade} класса.`
+  };
+}
+
+function queryCatalog(type, filter) {
+  const custom = store.customItems.filter(x => x.type === type);
+  const results = [];
+  const q = (filter.q || '').trim().toLowerCase();
+  const matches = (item) => {
+    if (filter.subject !== 'all' && item.subject !== filter.subject) return false;
+    if (filter.grade !== 'all' && String(item.grade) !== String(filter.grade)) return false;
+    if (filter.mode !== 'all' && item.mode !== filter.mode) return false;
+    if (type === 'game' && filter.format && filter.format !== 'all' && item.format !== filter.format) return false;
+    if (q) {
+      const hay = `${item.titleKz} ${item.titleRu} ${item.descKz} ${item.descRu} ${item.platform}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  };
+
+  for (const item of custom) {
+    if (filter.scope === 'mine' && item.authorId !== state.currentUser?.id) continue;
+    if (matches(item)) results.push(item);
+  }
+  const pageSize = 24, startIdx = (filter.page - 1) * pageSize;
+  if (filter.scope === 'all') {
+    if (filter.subject === 'all' && filter.grade === 'all' && filter.mode === 'all' && (!filter.format || filter.format === 'all') && !q) {
+      const pageItems = [...results.slice(startIdx, startIdx + pageSize)];
+      const procStart = Math.max(1, startIdx - results.length + 1);
+      for (let i = procStart; i <= 10000 && pageItems.length < pageSize; i++) pageItems.push(getCatalogItem(type, i));
+      return { items: pageItems, total: results.length + 10000 };
+    } else {
+      const allProc = [];
+      for (let i = 1; i <= 10000; i++) { const it = getCatalogItem(type, i); if (matches(it)) allProc.push(it); }
+      const combined = [...results, ...allProc];
+      return { items: combined.slice(startIdx, startIdx + pageSize), total: combined.length };
+    }
+  }
+  return { items: results.slice(startIdx, startIdx + pageSize), total: results.length };
+}
+
+/* ==========================================================================
+   HELPERS (Toast, Modal, Sound, Speech, Confetti)
+   ========================================================================== */
+function safeEnc(str){return encodeURIComponent(String(str)).replace(/'/g,'%27');}
+function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toast-container'), el = document.createElement('div');
+  el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium`;
+  el.textContent = msg; c.appendChild(el); setTimeout(() => el.remove(), 3500);
+}
+function openModal(html) {
+  const ov = document.getElementById('modal-overlay');
+  document.getElementById('modal-box').innerHTML = html;
+  ov.classList.remove('hidden'); ov.classList.add('flex');
+  if (window.lucide) lucide.createIcons();
+}
+function closeModal() {
+  const ov = document.getElementById('modal-overlay');
+  ov.classList.add('hidden'); ov.classList.remove('flex');
+}
+document.getElementById('modal-overlay').addEventListener('click', (e) => { if (e.target.id === 'modal-overlay') closeModal(); });
+
+function playTone(freq = 520, duration = 0.08) {
+  if (state.soundMuted) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function celebrate() {
+  playTone(780, 0.2);
+  try { if (window.confetti) confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } }); } catch (e) {}
+}
+
+function speakText(text) {
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = state.lang === 'kz' ? 'kk-KZ' : 'ru-RU';
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  try { localStorage.setItem('ustazhub_lang', lang); } catch (e) {}
+  document.querySelectorAll('.lang-btn-kz').forEach(b => b.className = `lang-btn-kz px-2.5 py-1 rounded text-xs font-bold ${lang === 'kz' ? 'bg-white text-indigo-700 shadow' : 'text-white/80 hover:text-white'}`);
+  document.querySelectorAll('.lang-btn-ru').forEach(b => b.className = `lang-btn-ru px-2.5 py-1 rounded text-xs font-bold ${lang === 'ru' ? 'bg-white text-indigo-700 shadow' : 'text-white/80 hover:text-white'}`);
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (I18N[lang][k]) el.textContent = I18N[lang][k]; });
+  if (state.currentUser) { renderSidebar(); renderMain(); }
+}
+
+/* ==========================================================================
+   AUTH & NAVIGATION
+   ========================================================================== */
+function fillLogin(u, p) { document.getElementById('login-username').value = u; document.getElementById('login-password').value = p; }
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = document.getElementById('login-username').value.trim(), p = document.getElementById('login-password').value;
+  const user = store.users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+  const errEl = document.getElementById('login-error');
+  if (!user || !user.active) { errEl.textContent = t('loginError'); errEl.classList.remove('hidden'); return; }
+  errEl.classList.add('hidden'); state.currentUser = user;
+  try { localStorage.setItem('ustazhub_uid', user.id); } catch (e) {}
+  enterApp();
+});
+function enterApp() { document.getElementById('login-view').classList.add('hidden'); document.getElementById('app-shell').classList.remove('hidden'); document.getElementById('lesson-timer-bar').classList.remove('hidden'); renderSidebar(); renderMain(); }
+function logout() { state.currentUser = null; try { localStorage.removeItem('ustazhub_uid'); } catch (e) {} document.getElementById('app-shell').classList.add('hidden'); document.getElementById('lesson-timer-bar').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden'); }
+function toggleMobileMenu() { const sb = document.getElementById('sidebar'); sb.classList.toggle('hidden'); sb.classList.toggle('fixed'); sb.classList.toggle('inset-y-0'); sb.classList.toggle('left-0'); }
+function switchTab(tab) { state.activeTab = tab; const sb = document.getElementById('sidebar'); if (window.innerWidth < 1024 && !sb.classList.contains('hidden')) toggleMobileMenu(); renderSidebar(); renderMain(); }
+
+function renderSidebar() {
+  const u = state.currentUser; if (!u) return;
+  document.getElementById('user-avatar').textContent = (u.fullName || 'U')[0].toUpperCase();
+  document.getElementById('user-fullname').textContent = u.fullName;
+  document.getElementById('user-role-badge').textContent = u.role === 'organizer' ? t('roleOrganizer') : u.subject;
+  const navItems = [
+    { id: 'dashboard', icon: 'layout-dashboard', label: t('navDashboard') },
+    { id: 'games', icon: 'gamepad-2', label: t('navGames') },
+    { id: 'grouping', icon: 'users', label: t('navGrouping') },
+    { id: 'methods', icon: 'sparkles', label: t('navMethods') },
+    { id: 'visuals', icon: 'image', label: t('navVisuals') },
+    { id: 'labs', icon: 'flask-conical', label: t('navLabs') },
+    { id: 'weeks', icon: 'calendar-days', label: t('navWeeks') },
+    { id: 'kmzh', icon: 'file-text', label: t('navKmzh') },
+    { id: 'portfolio', icon: 'award', label: t('navPortfolio') }
+  ];
+  if (u.role === 'organizer') navItems.push({ id: 'admin', icon: 'shield-check', label: t('navAdmin') });
+  document.getElementById('sidebar-nav').innerHTML = navItems.map(n => `
+    <button type="button" onclick="switchTab('${n.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition ${state.activeTab === n.id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+      <i data-lucide="${n.icon}" class="w-4 h-4 shrink-0"></i><span class="truncate">${n.label}</span>
+    </button>
+  `).join('');
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderMain() {
+  const mc = document.getElementById('main-content');
+  switch (state.activeTab) {
+    case 'dashboard': mc.innerHTML = renderDashboard(); break;
+    case 'games': mc.innerHTML = renderCatalogView('game'); break;
+    case 'methods': mc.innerHTML = renderCatalogView('method'); break;
+    case 'visuals': mc.innerHTML = renderCatalogView('visual'); break;
+    case 'grouping': mc.innerHTML = renderStudioView(); initStudioAfterRender(); break;
+    case 'labs': mc.innerHTML = renderLabsView(); initLabAfterRender(); break;
+    case 'weeks': mc.innerHTML = renderWeeksView(); break;
+    case 'kmzh': mc.innerHTML = renderKmzhView(); break;
+    case 'portfolio': mc.innerHTML = renderPortfolioView(); break;
+    case 'admin': mc.innerHTML = renderAdminView(); break;
+    default: mc.innerHTML = renderDashboard();
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+/* ==========================================================================
+   DASHBOARD
+   ========================================================================== */
+function renderDashboard() {
+  const kz = state.lang === 'kz';
+  const myItems = store.customItems.filter(x => x.authorId === state.currentUser.id).length;
+  const myKmzh = store.savedKmzh.filter(x => x.authorId === state.currentUser.id).length;
+  return `
+    <div class="space-y-6">
+      <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 rounded-3xl p-6 md:p-8 text-white shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1">${kz ? 'Қош келдіңіз, мұғалім!' : 'Добро пожаловать!'}</div>
+            <h1 class="text-2xl md:text-3xl font-extrabold">${state.currentUser.fullName}</h1>
+            <p class="text-indigo-100 text-sm mt-1">${kz ? '10 түрлі интерактивті ойын форматы, сөздерді өзгерту редакторы, анимациялық көрнекіліктер және №130 ҚМЖ.' : '10 форматов интерактивных игр, редактор слов, анимированная наглядность и КСП №130.'}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchTab('games')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 shadow">${kz ? '🎮 Ойындарды ашу' : '🎮 Открыть игры'}</button>
+            <button type="button" onclick="switchTab('visuals')" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-bold text-sm hover:bg-amber-300 shadow">${kz ? '🎨 Көрнекіліктер' : '🎨 Наглядность'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="switchTab('games')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 card-hover">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3"><i data-lucide="gamepad-2" class="w-5 h-5"></i></div>
+          <div class="text-2xl font-extrabold text-slate-900">10 000+</div>
+          <div class="text-xs text-slate-500 font-medium mt-0.5">${kz ? '10 форматтағы ойындар' : 'Игры в 10 форматах'}</div>
+        </div>
+        <div onclick="switchTab('methods')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 card-hover">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+          <div class="text-2xl font-extrabold text-slate-900">10 000+</div>
+          <div class="text-xs text-slate-500 font-medium mt-0.5">${kz ? 'Әдіс-тәсілдер' : 'Методы и приёмы'}</div>
+        </div>
+        <div onclick="switchTab('visuals')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 card-hover">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3"><i data-lucide="image" class="w-5 h-5"></i></div>
+          <div class="text-2xl font-extrabold text-slate-900">10 000+</div>
+          <div class="text-xs text-slate-500 font-medium mt-0.5">${kz ? 'Анимациялық көрнекіліктер' : 'Анимированная наглядность'}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3"><i data-lucide="bookmark-check" class="w-5 h-5"></i></div>
+          <div class="text-2xl font-extrabold text-slate-900">${myItems} / ${myKmzh}</div>
+          <div class="text-xs text-slate-500 font-medium mt-0.5">${kz ? 'Менің материалдарым / ҚМЖ' : 'Мои материалы / КСП'}</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-5">
+        <h3 class="font-extrabold text-sm text-slate-900 mb-3">${kz ? 'Барлық ойын форматтары (Тікелей іске қосу):' : 'Все форматы игр (Быстрый запуск):'}</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          ${GAME_FORMATS.map((gf, i) => `
+            <button type="button" onclick="launchPlayableGame('sys_game_${i+1}', false)" class="p-3 rounded-2xl bg-gradient-to-br ${gf.color} text-white text-left card-hover shadow-sm">
+              <i data-lucide="${gf.icon}" class="w-5 h-5 mb-1.5"></i>
+              <div class="text-xs font-bold leading-tight">${gf.name}</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   CATALOG VIEW (GAMES, METHODS, VISUALS WITH LIVE ANIMATIONS!)
+   ========================================================================== */
+function renderCatalogView(type) {
+  const f = state.filters[type], { items, total } = queryCatalog(type, f), kz = state.lang === 'kz';
+  const totalPages = Math.max(1, Math.ceil(total / 24));
+  const titleMap = {
+    game: kz ? 'Интерактивті ойындар (10 000+)' : 'Интерактивные игры (10 000+)',
+    method: kz ? 'Әдіс-тәсілдер банкі (10 000+)' : 'Банк методов и приёмов (10 000+)',
+    visual: kz ? 'Анимациялық көрнекіліктер & Медиа (10 000+)' : 'Анимированная наглядность и Медиа (10 000+)'
+  };
+
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">${titleMap[type]}</h1>
+          <p class="text-xs text-slate-500 mt-0.5">${kz ? `Табылды: ${total.toLocaleString()} • Әр ойынның сөздерін өзгертуге болады` : `Найдено: ${total.toLocaleString()} • Слова в любой игре можно редактировать`}</p>
+        </div>
+        <button type="button" onclick="openAddResourceModal('${type}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 self-start">
+          <i data-lucide="plus" class="w-4 h-4"></i> ${t('addOwnBtn')}
+        </button>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <input type="text" value="${f.q}" oninput="updateCatalogFilter('${type}','q',this.value)" placeholder="${t('searchPlaceholder')}" class="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+        <select onchange="updateCatalogFilter('${type}','subject',this.value)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+          <option value="all">${t('allSubjects')}</option>
+          ${SUBJECTS.map(s => `<option value="${s.id}" ${f.subject === s.id ? 'selected' : ''}>${kz ? s.kz : s.ru}</option>`).join('')}
+        </select>
+        <select onchange="updateCatalogFilter('${type}','grade',this.value)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+          <option value="all">${t('allGrades')}</option>
+          ${Array.from({ length: 11 }, (_, i) => i + 1).map(g => `<option value="${g}" ${String(f.grade) === String(g) ? 'selected' : ''}>${g} ${kz ? 'сынып' : 'класс'}</option>`).join('')}
+        </select>
+        <select onchange="updateCatalogFilter('${type}','mode',this.value)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+          <option value="all">${t('allModes')}</option>
+          <option value="individual" ${f.mode === 'individual' ? 'selected' : ''}>${t('modeIndividual')}</option>
+          <option value="pair" ${f.mode === 'pair' ? 'selected' : ''}>${t('modePair')}</option>
+          <option value="group" ${f.mode === 'group' ? 'selected' : ''}>${t('modeGroup')}</option>
+          <option value="class" ${f.mode === 'class' ? 'selected' : ''}>${t('modeClass')}</option>
+        </select>
+        ${type === 'game' ? `
+          <select onchange="updateCatalogFilter('${type}','format',this.value)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+            <option value="all">${t('allPlatforms')}</option>
+            ${GAME_FORMATS.map(gf => `<option value="${gf.id}" ${f.format === gf.id ? 'selected' : ''}>${gf.name}</option>`).join('')}
+          </select>
+        ` : '<div></div>'}
+        <select onchange="updateCatalogFilter('${type}','scope',this.value)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+          <option value="all" ${f.scope === 'all' ? 'selected' : ''}>${kz ? 'Барлығы (10 000+)' : 'Все (10 000+)'}</option>
+          <option value="custom" ${f.scope === 'custom' ? 'selected' : ''}>${t('onlyCustom')}</option>
+          <option value="mine" ${f.scope === 'mine' ? 'selected' : ''}>${t('onlyMine')}</option>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${items.length === 0 ? `<div class="col-span-full bg-white p-10 rounded-2xl text-center text-slate-400 text-sm">${kz ? 'Ештеңе табылмады' : 'Ничего не найдено'}</div>` : items.map(it => {
+          const title = kz ? it.titleKz : it.titleRu, desc = kz ? it.descKz : it.descRu;
+          const modeLabel = it.mode === 'individual' ? t('modeIndividual') : it.mode === 'pair' ? t('modePair') : it.mode === 'group' ? t('modeGroup') : t('modeClass');
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between card-hover">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${it.isSystem ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}">${it.platform || (kz ? 'Мұғалім' : 'Учитель')}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${it.grade} ${kz ? 'сынып' : 'кл'} • ${modeLabel}</span>
+                </div>
+                ${it.mediaData && it.mediaData.startsWith('data:image') ? `<img src="${it.mediaData}" class="w-full h-32 object-cover rounded-xl mb-2.5 border border-slate-100" />` : (type === 'visual' ? `<div class="mb-2.5">${getAnimatedVisualSVG(it.subject, title, true, it.seed || 1)}</div>` : '')}
+                <h3 class="font-bold text-slate-900 text-sm leading-snug mb-1.5">${title}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2">${desc}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                ${type === 'game'
+                  ? `<button type="button" onclick="launchPlayableGame('${it.id}', ${!it.isSystem})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="play" class="w-3.5 h-3.5"></i> ${t('launchGame')}</button>`
+                  : `<button type="button" onclick="openItemModal('${it.id}', '${type}', ${!it.isSystem})" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">${t('viewDetails')} →</button>`}
+                <button type="button" onclick="attachToKmzh('${safeEnc(title)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold transition">+ ${t('addToKmzh')}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 text-xs font-semibold">
+        <button type="button" ${f.page <= 1 ? 'disabled' : ''} onclick="updateCatalogPage('${type}', ${f.page - 1})" class="px-3 py-1.5 rounded-lg bg-slate-100 disabled:opacity-40">${t('prevPage')}</button>
+        <span>${f.page} / ${totalPages}</span>
+        <button type="button" ${f.page >= totalPages ? 'disabled' : ''} onclick="updateCatalogPage('${type}', ${f.page + 1})" class="px-3 py-1.5 rounded-lg bg-slate-100 disabled:opacity-40">${t('nextPage')}</button>
+      </div>
+    </div>
+  `;
+}
+
+function updateCatalogFilter(type, key, val) { state.filters[type][key] = val; state.filters[type].page = 1; renderMain(); }
+function updateCatalogPage(type, page) { state.filters[type].page = Math.max(1, page); renderMain(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function attachToKmzh(encodedTitle) { const title = decodeURIComponent(encodedTitle); if (!state.kmzhAttachments.includes(title)) state.kmzhAttachments.push(title); showToast((state.lang === 'kz' ? 'ҚМЖ-ға қосылды: ' : 'Добавлено в КСП: ') + title); }
+
+/* ==========================================================================
+   PLAYABLE 10-FORMAT GAME ENGINE + TEACHER WORD EDITOR
+   ========================================================================== */
+let activeGame = null;
+let kahootTimer = null;
+
+function launchPlayableGame(id, isCustom) {
+  if (kahootTimer) { clearInterval(kahootTimer); kahootTimer = null; }
+  let item = isCustom ? store.customItems.find(x => x.id === id) : getCatalogItem('game', parseInt(id.split('_').pop(), 10) || 1);
+  if (!item) return;
+  const fmt = item.format || 'kahoot';
+  const rawPairs = getItemWords(id, item.subject);
+  const pairs = rawPairs.map(line => { const [q, a] = line.split('|'); return { q: (q || '').trim(), a: (a || q || '').trim() }; });
+  activeGame = {
+    id, item, fmt, pairs,
+    idx: 0, score: 0, streak: 0, lives: 3, timeLeft: 15,
+    flipped: false, matched: [], selLeft: null, memRevealed: [],
+    anaTiles: null, anaBuilt: [],
+    matchRight: null, matchDone: [],
+    sortBaskets: [[], []],
+    escapeDials: [0, 0, 0, 0], escapeTarget: [2, 7, 4, 9], escapeStage: 0,
+    jepBoard: {}, jepTeams: [0, 0],
+    editOpen: false
+  };
+  renderGameModal();
+}
+
+function toggleGameWordEditor() {
+  if (kahootTimer) { clearInterval(kahootTimer); kahootTimer = null; }
+  activeGame.editOpen = !activeGame.editOpen;
+  renderGameModal();
+}
+
+function saveCustomGameWords() {
+  const txt = document.getElementById('game-words-editor').value;
+  const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return;
+  store.customWords[activeGame.id] = lines;
+  saveStore();
+  activeGame.pairs = lines.map(line => { const [q, a] = line.split('|'); return { q: (q || '').trim(), a: (a || q || '').trim() }; });
+  activeGame.idx = 0; activeGame.score = 0; activeGame.matched = []; activeGame.memDeck = null; activeGame.matchRight = null; activeGame.matchDone = []; activeGame.anaTiles = null; activeGame.editOpen = false;
+  showToast(t('saveSuccess'));
+  renderGameModal();
+}
+
+function renderGameModal() {
+  if (kahootTimer) { clearInterval(kahootTimer); kahootTimer = null; }
+  const g = activeGame, kz = state.lang === 'kz';
+  const title = kz ? g.item.titleKz : g.item.titleRu;
+  const rawText = g.pairs.map(p => `${p.q}|${p.a}`).join('\n');
+
+  let bodyHtml = '';
+  if (g.editOpen) {
+    bodyHtml = `
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
+        <div class="font-bold text-sm text-amber-900">${kz ? '✏️ Өз сөздеріңіз бен сұрақтарыңызды жазыңыз («Сұрақ|Жауап» форматында, әр жолда біреуден):' : '✏️ Введите свои слова и вопросы (в формате «Вопрос|Ответ», по одному в строке):'}</div>
+        <textarea id="game-words-editor" rows="7" class="w-full p-3 rounded-xl border border-amber-300 text-sm font-mono bg-white">${rawText}</textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="saveCustomGameWords()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${kz ? 'Сақтау және ойнату' : 'Сохранить и играть'}</button>
+          <button type="button" onclick="toggleGameWordEditor()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">${kz ? 'Болдырмау' : 'Отмена'}</button>
+        </div>
+      </div>
+    `;
+  } else {
+    bodyHtml = buildGameStageHtml(g, kz);
+  }
+
+  openModal(`
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold">${g.item.platform} • ${g.item.grade} ${kz ? 'сынып' : 'кл'}</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1">${title}</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleGameWordEditor()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+            ✏️ ${kz ? 'Сөздерді өзгерту' : 'Редактировать слова'}
+          </button>
+          <button type="button" onclick="if(kahootTimer){clearInterval(kahootTimer);kahootTimer=null;} closeModal();" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      ${bodyHtml}
+    </div>
+  `);
+  if (!g.editOpen && g.fmt === 'wheel') setTimeout(drawModalWheel, 30);
+  if (!g.editOpen && g.fmt === 'kahoot' && g.idx < g.pairs.length) startKahootTimer();
+}
+
+function startKahootTimer() {
+  activeGame.timeLeft = 15;
+  kahootTimer = setInterval(() => {
+    const bar = document.getElementById('kahoot-bar'), lbl = document.getElementById('kahoot-sec');
+    if (!bar || !activeGame) { clearInterval(kahootTimer); return; }
+    activeGame.timeLeft--;
+    bar.style.width = Math.max(0, (activeGame.timeLeft / 15) * 100) + '%';
+    if (lbl) lbl.textContent = activeGame.timeLeft + 's';
+    if (activeGame.timeLeft <= 0) {
+      clearInterval(kahootTimer);
+      activeGame.streak = 0;
+      activeGame.idx++;
+      playTone(220, 0.15);
+      renderGameModal();
+    }
+  }, 1000);
+}
+
+function buildGameStageHtml(g, kz) {
+  const cur = g.pairs[g.idx];
+
+  // 1. FLASHCARDS (3D FLIP)
+  if (g.fmt === 'flashcards') {
+    if (!cur) return '';
+    return `
+      <div class="space-y-4 text-center">
+        <div class="text-xs font-bold text-slate-400">${g.idx + 1} / ${g.pairs.length}</div>
+        <div onclick="this.classList.toggle('flipped'); playTone(560,0.06);" class="flip-card cursor-pointer h-52 max-w-md mx-auto">
+          <div class="flip-inner">
+            <div class="flip-front bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-xl flex-col gap-2">
+              <div class="text-2xl font-extrabold">${cur.q}</div>
+              <div class="text-xs text-indigo-200">${kz ? '(Аудару үшін басыңыз)' : '(Нажмите, чтобы перевернуть)'}</div>
+            </div>
+            <div class="flip-back bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xl flex-col gap-2">
+              <div class="text-2xl font-extrabold">${cur.a}</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center gap-3">
+          <button type="button" onclick="speakText('${cur.q.replace(/'/g, '')}')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">🔊 ${kz ? 'Дауыстап оқу' : 'Озвучить'}</button>
+          <button type="button" onclick="activeGame.idx=(activeGame.idx+1)%activeGame.pairs.length; renderGameModal();" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Келесі карточка →' : 'Следующая →'}</button>
+        </div>
+      </div>`;
+  }
+
+  // 2. ANAGRAM (CLICKABLE LETTER TILES)
+  if (g.fmt === 'anagram') {
+    if (!cur) return '';
+    const cleanWord = cur.a.replace(/\s+/g, '');
+    if (!g.anaTiles) {
+      g.anaTiles = cleanWord.split('').map((ch, i) => ({ ch, i, used: false })).sort(() => Math.random() - 0.5);
+      g.anaBuilt = [];
+    }
+    const builtStr = g.anaBuilt.map(x => x.ch).join('');
+    return `
+      <div class="text-center space-y-5 py-3">
+        <div class="text-xs font-bold text-indigo-600 uppercase">${kz ? 'Әріптерден сөз құрастырыңыз!' : 'Соберите слово из букв!'}</div>
+        <div class="text-lg font-extrabold text-slate-900 bg-slate-50 p-3 rounded-2xl border border-slate-200">${cur.q}</div>
+        <div class="min-h-[52px] flex flex-wrap justify-center gap-2 items-center bg-indigo-50/70 p-3 rounded-2xl border-2 border-dashed border-indigo-200">
+          ${g.anaBuilt.length ? g.anaBuilt.map((b, bi) => `<button type="button" onclick="removeAnaTile(${bi})" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-base shadow">${b.ch}</button>`).join('') : `<span class="text-xs text-slate-400">${kz ? 'Төмендегі әріптерді басыңыз...' : 'Нажимайте на буквы ниже...'}</span>`}
+        </div>
+        <div class="flex flex-wrap justify-center gap-2">
+          ${g.anaTiles.map((tObj, ti) => `<button type="button" ${tObj.used ? 'disabled' : ''} onclick="pickAnaTile(${ti})" class="px-3.5 py-2 rounded-xl font-extrabold text-base border-2 transition ${tObj.used ? 'bg-slate-100 text-slate-300 border-slate-100' : 'bg-white border-slate-300 hover:border-indigo-500 text-slate-800 shadow-sm'}">${tObj.ch}</button>`).join('')}
+        </div>
+        <div class="flex justify-center gap-3 text-xs">
+          <button type="button" onclick="activeGame.anaTiles=null; renderGameModal();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">🔄 ${kz ? 'Тазалау' : 'Сброс'}</button>
+          <span class="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold">${kz ? 'Ұпай:' : 'Счёт:'} ${g.score}</span>
+        </div>
+      </div>`;
+  }
+
+  // 3. MEMORY MATCH (REAL FACE-DOWN HIDDEN CARDS!)
+  if (g.fmt === 'memory') {
+    if (!g.memDeck) {
+      const cards = [];
+      g.pairs.slice(0, 4).forEach((p, idx) => { cards.push({ k: idx, txt: p.q }); cards.push({ k: idx, txt: p.a }); });
+      g.memDeck = cards.sort(() => Math.random() - 0.5);
+    }
+    return `
+      <div class="space-y-3">
+        <div class="flex justify-between text-xs font-bold text-slate-500">
+          <span>${kz ? 'Жабық карточкаларды ашып, жұбын табыңыз:' : 'Откройте скрытые карточки и найдите пары:'}</span>
+          <span>${g.matched.length / 2} / ${Math.min(4, g.pairs.length)}</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${g.memDeck.map((c, ci) => {
+            const isM = g.matched.includes(ci), isOpen = isM || g.memRevealed.includes(ci);
+            return `<button type="button" ${isM ? 'disabled' : ''} onclick="pickMemory(${ci})" class="p-4 rounded-2xl border-2 text-xs font-extrabold min-h-[84px] transition-all ${isM ? 'bg-emerald-500 border-emerald-600 text-white' : isOpen ? 'bg-indigo-600 border-indigo-700 text-white scale-105 shadow-lg' : 'bg-gradient-to-br from-slate-800 to-slate-900 border-slate-700 text-amber-400 hover:scale-105'}">${isOpen ? c.txt : '❓'}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  // 4. SPIN WHEEL
+  if (g.fmt === 'wheel') {
+    return `
+      <div class="text-center space-y-3">
+        <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-rose-600 mx-auto"></div>
+        <canvas id="modal-wheel-canvas" width="280" height="280" class="mx-auto"></canvas>
+        <button type="button" onclick="spinModalWheel()" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-lg">${kz ? 'Айналдыру!' : 'Крутить!'}</button>
+        <div id="modal-wheel-res" class="text-base font-extrabold text-emerald-600 min-h-[24px]"></div>
+      </div>`;
+  }
+
+  // 5. PAIR MATCHING (TWO-COLUMN CONNECT)
+  if (g.fmt === 'match') {
+    const slice = g.pairs.slice(0, 5);
+    if (!g.matchRight) g.matchRight = slice.map((p, i) => ({ i, txt: p.a })).sort(() => Math.random() - 0.5);
+    if (g.matchDone.length === slice.length) {
+      setTimeout(celebrate, 50);
+      return `<div class="text-center py-8 space-y-3"><div class="text-5xl">🎉</div><h3 class="text-xl font-extrabold">${kz ? 'Барлық жұптар сәйкестендірілді!' : 'Все пары соединены!'}</h3><button type="button" onclick="activeGame.matchDone=[]; activeGame.matchRight=null; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта ойнау' : 'Снова'}</button></div>`;
+    }
+    return `
+      <div class="space-y-3">
+        <div class="text-xs font-bold text-slate-500">${kz ? 'Сол жақтан ұғымды, оң жақтан сәйкес жұбын таңдаңыз:' : 'Выберите элемент слева, затем пару справа:'}</div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-2">
+            ${slice.map((p, i) => {
+              const done = g.matchDone.includes(i), sel = g.selLeft === i;
+              return `<button type="button" ${done ? 'disabled' : ''} onclick="activeGame.selLeft=${i}; playTone(500,0.05); renderGameModal();" class="w-full p-3 rounded-xl border-2 text-xs font-bold text-left transition ${done ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : sel ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 hover:border-indigo-400'}">${p.q}</button>`;
+            }).join('')}
+          </div>
+          <div class="space-y-2">
+            ${g.matchRight.map(r => {
+              const done = g.matchDone.includes(r.i);
+              return `<button type="button" ${done ? 'disabled' : ''} onclick="pickMatchRight(${r.i})" class="w-full p-3 rounded-xl border-2 text-xs font-bold text-left transition ${done ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : 'bg-slate-50 border-slate-200 hover:border-amber-400'}">${r.txt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // 6. TRUE / FALSE SPEED BLITZ
+  if (g.fmt === 'truefalse') {
+    if (g.idx >= g.pairs.length || g.lives <= 0) {
+      if (g.lives > 0) setTimeout(celebrate, 50);
+      return `<div class="text-center py-8 space-y-3"><div class="text-5xl">${g.lives > 0 ? '🏆' : '💔'}</div><h3 class="text-xl font-extrabold">${kz ? 'Нәтиже:' : 'Результат:'} ${g.score} / ${g.pairs.length}</h3><button type="button" onclick="activeGame.idx=0; activeGame.score=0; activeGame.lives=3; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта ойнау' : 'Снова'}</button></div>`;
+    }
+    const showTrue = (g.idx % 2 === 0);
+    const shownAns = showTrue ? cur.a : g.pairs[(g.idx + 1) % g.pairs.length].a;
+    return `
+      <div class="text-center space-y-5 py-3">
+        <div class="flex justify-between text-xs font-bold">
+          <span>${'❤️'.repeat(g.lives)}</span>
+          <span class="text-indigo-700">${kz ? 'Ұпай:' : 'Счёт:'} ${g.score}</span>
+        </div>
+        <div class="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white shadow-xl space-y-2">
+          <div class="text-xs text-indigo-300 uppercase font-bold">${kz ? 'Мына тұжырым дұрыс па?' : 'Верно ли утверждение?'}</div>
+          <div class="text-xl font-extrabold">${cur.q}  =  <span class="text-amber-400">${shownAns}</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+          <button type="button" onclick="answerTrueFalse(true, ${showTrue})" class="py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-lg">👍 ${kz ? 'АҚИҚАТ' : 'ПРАВДА'}</button>
+          <button type="button" onclick="answerTrueFalse(false, ${showTrue})" class="py-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-base shadow-lg">👎 ${kz ? 'ЖАЛҒАН' : 'ЛОЖЬ'}</button>
+        </div>
+      </div>`;
+  }
+
+  // 7. SORTING BASKETS (ЕКІ СЕБЕТКЕ БӨЛУ)
+  if (g.fmt === 'sorting') {
+    if (g.idx >= g.pairs.length) {
+      setTimeout(celebrate, 50);
+      return `<div class="text-center py-6 space-y-3"><div class="text-5xl">🧺</div><h3 class="text-xl font-extrabold">${kz ? 'Сұрыптау аяқталды!' : 'Сортировка завершена!'} (${g.score}/${g.pairs.length})</h3><button type="button" onclick="activeGame.idx=0; activeGame.score=0; activeGame.sortBaskets=[[],[]]; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта ойнау' : 'Снова'}</button></div>`;
+    }
+    const isEvenIdx = (g.idx % 2 === 0);
+    return `
+      <div class="space-y-5 text-center">
+        <div class="text-xs font-bold text-slate-500">${kz ? 'Карточканы тиісті себетке салыңыз:' : 'Отправьте карточку в нужную корзину:'} (${g.idx + 1}/${g.pairs.length})</div>
+        <div class="inline-block px-8 py-5 rounded-2xl bg-amber-100 border-2 border-amber-400 text-lg font-extrabold text-slate-900 shadow anim-float">${cur.q} (${cur.a})</div>
+        <div class="grid grid-cols-2 gap-4">
+          <button type="button" onclick="pickSortBasket(0, ${isEvenIdx ? 0 : 1})" class="p-5 rounded-2xl bg-indigo-50 border-2 border-indigo-300 hover:bg-indigo-100 transition">
+            <div class="text-2xl mb-1">📥</div>
+            <div class="font-extrabold text-sm text-indigo-900">${kz ? '1-себет (Жұп / Негізгі)' : 'Корзина 1 (Основное)'}</div>
+            <div class="text-xs text-indigo-600 mt-1">${g.sortBaskets[0].length} ${kz ? 'элемент' : 'шт.'}</div>
+          </button>
+          <button type="button" onclick="pickSortBasket(1, ${isEvenIdx ? 0 : 1})" class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition">
+            <div class="text-2xl mb-1">📤</div>
+            <div class="font-extrabold text-sm text-emerald-900">${kz ? '2-себет (Тақ / Қосымша)' : 'Корзина 2 (Доп.)'}</div>
+            <div class="text-xs text-emerald-600 mt-1">${g.sortBaskets[1].length} ${kz ? 'элемент' : 'шт.'}</div>
+          </button>
+        </div>
+      </div>`;
+  }
+
+  // 8. ESCAPE QUEST (4-DIGIT PADLOCK)
+  if (g.fmt === 'escape') {
+    const unlocked = g.escapeStage >= 3;
+    if (unlocked) {
+      setTimeout(celebrate, 50);
+      return `<div class="text-center py-8 space-y-3"><div class="text-6xl anim-float">🔓💎</div><h3 class="text-xl font-extrabold text-emerald-700">${kz ? 'Құпия сандық ашылды!' : 'Сейф взломан!'}</h3><button type="button" onclick="activeGame.escapeStage=0; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта ойнау' : 'Снова'}</button></div>`;
+    }
+    const clue = g.pairs[g.escapeStage % g.pairs.length];
+    return `
+      <div class="space-y-4 text-center py-2">
+        <div class="text-5xl">🔒</div>
+        <div class="text-xs font-bold text-slate-400 uppercase">${kz ? `Құлып кезеңі ${g.escapeStage + 1} / 3` : `Этап замка ${g.escapeStage + 1} / 3`}</div>
+        <div class="p-4 rounded-2xl bg-slate-900 text-white max-w-md mx-auto">
+          <div class="text-xs text-amber-400 font-bold mb-1">${kz ? 'ШИФР СҰРАҒЫ:' : 'ШИФР-ПОДСКАЗКА:'}</div>
+          <div class="text-base font-bold">${clue.q}</div>
+        </div>
+        <div class="max-w-xs mx-auto flex gap-2">
+          <input id="esc-inp" type="text" placeholder="${kz ? 'Кілт сөзді енгізіңіз...' : 'Введите ключ...'}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <button type="button" onclick="checkEscapeKey('${safeEnc(clue.a)}')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-900 font-extrabold text-xs">${kz ? 'Ашу 🔑' : 'Открыть 🔑'}</button>
+        </div>
+      </div>`;
+  }
+
+  // 9. JEOPARDY (TEAM BATTLE 4x4)
+  if (g.fmt === 'jeopardy') {
+    const pts = [100, 200, 300, 400];
+    return `
+      <div class="space-y-4">
+        <div class="flex justify-between text-xs font-extrabold">
+          <span class="px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-800">1-топ: ${g.jepTeams[0]}</span>
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800">2-топ: ${g.jepTeams[1]}</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          ${pts.map((p, r) => [0, 1, 2, 3].map(ci => {
+            const k = `${r}_${ci}`, done = g.jepBoard[k];
+            const pair = g.pairs[(r + ci) % g.pairs.length];
+            return `<button type="button" ${done ? 'disabled' : ''} onclick="openModalJep('${k}', ${p}, '${safeEnc(pair.q)}', '${safeEnc(pair.a)}')" class="p-3.5 rounded-xl font-extrabold text-sm ${done ? 'bg-slate-100 text-slate-300' : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow'}">${done ? '✓' : p}</button>`;
+          }).join('')).join('')}
+        </div>
+        <div id="jep-inline-q" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2"></div>
+      </div>`;
+  }
+
+
+  // 11. HANGMAN (СӨЗ ТАБУ)
+  if (g.fmt === 'hangman') {
+    if (!cur) return '';
+    const word = cur.a.replace(/[^a-zA-Zа-яА-ЯәіңғүұқөһӘІҢҒҮҰҚӨҺ0-9]/g, '').toUpperCase() || 'БІЛІМ';
+    if (!g.hmGuessed) g.hmGuessed = [];
+    const masked = word.split('').map(ch => g.hmGuessed.includes(ch) ? ch : '_').join(' ');
+    const won = !masked.includes('_');
+    const alpha = (state.lang === 'kz' ? 'АӘБВГҒДЕЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺЦЧШЩЫІЭЮЯ0123456789' : 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ0123456789').split('');
+    if (won) {
+      setTimeout(celebrate, 50);
+      return `<div class="text-center py-6 space-y-3"><div class="text-5xl">🎊</div><div class="text-2xl font-extrabold text-emerald-600">${word}</div><button type="button" onclick="activeGame.hmGuessed=[]; activeGame.idx=(activeGame.idx+1)%activeGame.pairs.length; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Келесі сөз →' : 'Следующее слово →'}</button></div>`;
+    }
+    return `
+      <div class="text-center space-y-4">
+        <div class="text-sm font-bold text-indigo-700">${cur.q}</div>
+        <div class="text-3xl font-mono font-extrabold tracking-widest py-3 bg-slate-100 rounded-2xl">${masked}</div>
+        <div class="flex flex-wrap justify-center gap-1.5">
+          ${alpha.map(ch => `<button type="button" ${g.hmGuessed.includes(ch) ? 'disabled' : ''} onclick="activeGame.hmGuessed.push('${ch}'); playTone(560,0.05); renderGameModal();" class="w-8 h-8 rounded-lg text-xs font-bold ${g.hmGuessed.includes(ch) ? 'bg-slate-200 text-slate-400' : 'bg-white border border-slate-300 hover:bg-indigo-600 hover:text-white'}">${ch}</button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  // 12. MATH / SPEED SPRINT (ЖЫЛДАМ ЕСЕП)
+  if (g.fmt === 'sprint') {
+    if (g.idx >= g.pairs.length) {
+      setTimeout(celebrate, 50);
+      return `<div class="text-center py-8 space-y-3"><div class="text-5xl">⚡</div><h3 class="text-xl font-extrabold">${kz ? 'Спринт аяқталды!' : 'Спринт завершён!'} ${g.score}/${g.pairs.length}</h3><button type="button" onclick="activeGame.idx=0; activeGame.score=0; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта бастау' : 'Снова'}</button></div>`;
+    }
+    return `
+      <div class="text-center space-y-4 py-3">
+        <div class="text-xs font-bold text-rose-600 uppercase">⚡ ${kz ? 'Жылдам жауап бер!' : 'Отвечай быстро!'} (${g.idx + 1}/${g.pairs.length})</div>
+        <div class="text-2xl font-extrabold bg-gradient-to-r from-rose-500 to-orange-500 text-white p-6 rounded-2xl shadow-lg">${cur.q}</div>
+        <div class="max-w-xs mx-auto flex gap-2">
+          <input id="sprint-inp" type="text" placeholder="${kz ? 'Жауабы...' : 'Ответ...'}" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          <button type="button" onclick="checkSprintAns('${safeEnc(cur.a)}')" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">OK →</button>
+        </div>
+      </div>`;
+  }
+
+  // 13. TIMELINE / ORDERING (РЕТТІЛІКТІ ТАБУ)
+  if (g.fmt === 'timeline') {
+    if (!g.tlItems) g.tlItems = g.pairs.slice(0, 4).map((p, i) => ({ ...p, order: i })).sort(() => Math.random() - 0.5);
+    return `
+      <div class="space-y-3">
+        <div class="text-xs font-bold text-slate-500">${kz ? 'Элементтерді ретімен орналастырыңыз (▲/▼):' : 'Расставьте в правильном порядке (▲/▼):'}</div>
+        <div class="space-y-2">
+          ${g.tlItems.map((it, idx) => `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold">
+              <span>${idx + 1}. ${it.q} — <span class="text-amber-800">${it.a}</span></span>
+              <div class="flex gap-1">
+                <button type="button" onclick="moveTl(${idx}, -1)" class="px-2 py-1 rounded bg-white border">▲</button>
+                <button type="button" onclick="moveTl(${idx}, 1)" class="px-2 py-1 rounded bg-white border">▼</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" onclick="checkTlOrder()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">${kz ? 'Реттілікті тексеру' : 'Проверить порядок'}</button>
+      </div>`;
+  }
+
+  // 14. WORD SEARCH / GRID (СӨЗ ІЗДЕУ ТОРЫ)
+  if (g.fmt === 'wordsearch') {
+    const words = g.pairs.slice(0, 4).map(p => p.q);
+    return `
+      <div class="space-y-4 text-center">
+        <div class="text-xs font-bold text-indigo-600">${kz ? 'Табылған ұғымдарды белгілеңіз:' : 'Отмечайте найденные понятия:'}</div>
+        <div class="grid grid-cols-4 gap-2 max-w-md mx-auto">
+          ${['А','Б','І','Л','І','М','О','Қ','У','Ғ','Ы','Л','Ы','М','Т','А'].map((ch, i) => `<button type="button" onclick="this.classList.toggle('bg-indigo-600'); this.classList.toggle('text-white'); playTone(600,0.04);" class="p-3 rounded-xl bg-slate-100 font-extrabold text-sm">${ch}</button>`).join('')}
+        </div>
+        <div class="flex flex-wrap justify-center gap-2">${words.map(w => `<span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${w}</span>`).join('')}</div>
+      </div>`;
+  }
+
+  // 15. ROULETTE BLITZ (БЛИЦ-РУЛЕТКА)
+  if (g.fmt === 'roulette') {
+    return `
+      <div class="text-center space-y-4 py-4">
+        <div class="text-4xl anim-spin inline-block">🧭</div>
+        <div class="p-5 rounded-2xl bg-fuchsia-50 border border-fuchsia-200 text-lg font-extrabold text-fuchsia-950">${cur ? cur.q : ''}</div>
+        <div class="flex justify-center gap-3">
+          <button type="button" onclick="showToast('${safeEnc(cur ? cur.a : '')}'); playTone(700,0.1);" class="px-4 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-bold">${kz ? 'Жауабын көру' : 'Показать ответ'}</button>
+          <button type="button" onclick="activeGame.idx=Math.floor(Math.random()*activeGame.pairs.length); playTone(520,0.08); renderGameModal();" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">🎲 ${kz ? 'Кездейсоқ тапсырма' : 'Случайное'}</button>
+        </div>
+      </div>`;
+  }
+
+  // 10. KAHOOT-STYLE SPEED ARENA (TIMER + STREAK + GEOMETRIC SHAPES)
+  if (g.idx >= g.pairs.length) {
+    setTimeout(celebrate, 50);
+    return `<div class="text-center py-8 space-y-3"><div class="text-5xl anim-float">🏆</div><h3 class="text-xl font-extrabold">${kz ? 'Kahoot Арена аяқталды!' : 'Арена завершена!'}</h3><p class="text-sm">${kz ? 'Ұпай:' : 'Счёт:'} <strong>${g.score}</strong></p><button type="button" onclick="activeGame.idx=0; activeGame.score=0; activeGame.streak=0; renderGameModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта ойнау' : 'Снова'}</button></div>`;
+  }
+  const wrongOpts = g.pairs.filter((_, i) => i !== g.idx).map(p => p.a).slice(0, 3);
+  const opts = [cur.a, ...wrongOpts].sort(() => Math.random() - 0.5);
+  const kColors = ['bg-rose-500 hover:bg-rose-600', 'bg-blue-500 hover:bg-blue-600', 'bg-amber-500 hover:bg-amber-600', 'bg-emerald-500 hover:bg-emerald-600'];
+  const kShapes = ['▲', '◆', '●', '■'];
+  return `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between text-xs font-extrabold">
+        <span>${g.idx + 1} / ${g.pairs.length} • 🔥 ${g.streak}</span>
+        <span id="kahoot-sec" class="text-rose-600">15s</span>
+        <span class="text-indigo-700">${g.score} pts</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div id="kahoot-bar" class="h-full bg-indigo-600 transition-all duration-1000" style="width:100%"></div></div>
+      <div class="p-6 rounded-2xl bg-slate-900 text-white text-center text-xl font-extrabold shadow-lg">${cur.q}</div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${opts.map((o, oi) => `<button type="button" onclick="answerKahoot('${safeEnc(o)}')" class="p-4 rounded-2xl ${kColors[oi % 4]} text-white font-extrabold text-sm shadow transition flex items-center gap-3"><span class="text-lg opacity-80">${kShapes[oi % 4]}</span><span>${o}</span></button>`).join('')}
+      </div>
+    </div>`;
+}
+
+
+function checkSprintAns(encA) {
+  const v = (document.getElementById('sprint-inp').value || '').trim().toLowerCase();
+  const ans = decodeURIComponent(encA).toLowerCase();
+  if (v && (ans.includes(v) || v.includes(ans))) { activeGame.score++; playTone(780,0.1); showToast('⚡ +1!'); }
+  else playTone(220,0.12);
+  activeGame.idx++; renderGameModal();
+}
+function moveTl(idx, dir) {
+  const arr = activeGame.tlItems, ni = idx + dir;
+  if (ni < 0 || ni >= arr.length) return;
+  [arr[idx], arr[ni]] = [arr[ni], arr[idx]];
+  renderGameModal();
+}
+function checkTlOrder() {
+  const ok = activeGame.tlItems.every((it, idx) => it.order === idx);
+  if (ok) { celebrate(); showToast('✓ ' + (state.lang === 'kz' ? 'Дұрыс реттілік!' : 'Верный порядок!')); }
+  else { playTone(220,0.15); showToast(state.lang === 'kz' ? 'Реттілікті тексеріңіз!' : 'Проверьте порядок!', 'error'); }
+}
+
+function answerKahoot(enc) {
+  if (kahootTimer) { clearInterval(kahootTimer); kahootTimer = null; }
+  const val = decodeURIComponent(enc);
+  if (val === activeGame.pairs[activeGame.idx].a) {
+    activeGame.streak++;
+    activeGame.score += 100 + activeGame.timeLeft * 10;
+    playTone(760, 0.12); showToast('✓ +' + (100 + activeGame.timeLeft * 10));
+  } else { activeGame.streak = 0; playTone(220, 0.15); }
+  activeGame.idx++;
+  renderGameModal();
+}
+
+function pickAnaTile(ti) {
+  const tObj = activeGame.anaTiles[ti];
+  if (!tObj || tObj.used) return;
+  tObj.used = true;
+  activeGame.anaBuilt.push(tObj);
+  playTone(580, 0.05);
+  const built = activeGame.anaBuilt.map(x => x.ch).join('').toLowerCase();
+  const target = activeGame.pairs[activeGame.idx].a.replace(/\s+/g, '').toLowerCase();
+  if (built === target) {
+    activeGame.score++; celebrate(); showToast('✓ ' + activeGame.pairs[activeGame.idx].a);
+    activeGame.idx = (activeGame.idx + 1) % activeGame.pairs.length;
+    activeGame.anaTiles = null;
+  }
+  renderGameModal();
+}
+function removeAnaTile(bi) {
+  const rem = activeGame.anaBuilt.splice(bi, 1)[0];
+  if (rem) rem.used = false;
+  renderGameModal();
+}
+
+function pickMatchRight(ri) {
+  if (activeGame.selLeft === null) return;
+  if (activeGame.selLeft === ri) {
+    activeGame.matchDone.push(ri); activeGame.selLeft = null; playTone(760, 0.1);
+  } else {
+    activeGame.selLeft = null; playTone(220, 0.12); showToast(state.lang === 'kz' ? 'Сәйкес емес!' : 'Не совпало!', 'error');
+  }
+  renderGameModal();
+}
+
+function answerTrueFalse(choice, actualTrue) {
+  if (choice === actualTrue) { activeGame.score++; playTone(760, 0.1); showToast('✓ +1'); }
+  else { activeGame.lives--; playTone(220, 0.15); }
+  activeGame.idx++;
+  renderGameModal();
+}
+
+function pickSortBasket(basketIdx, correctIdx) {
+  activeGame.sortBaskets[basketIdx].push(activeGame.pairs[activeGame.idx].q);
+  if (basketIdx === correctIdx) { activeGame.score++; playTone(740, 0.1); } else playTone(240, 0.12);
+  activeGame.idx++;
+  renderGameModal();
+}
+
+function checkEscapeKey(encAns) {
+  const v = (document.getElementById('esc-inp').value || '').trim().toLowerCase();
+  const ans = decodeURIComponent(encAns).toLowerCase();
+  if (v && (ans.includes(v) || v.includes(ans))) { activeGame.escapeStage++; playTone(780, 0.15); showToast('🔓 OK!'); renderGameModal(); }
+  else { playTone(220, 0.15); showToast(state.lang === 'kz' ? 'Құпия сөз қате!' : 'Неверный ключ!', 'error'); }
+}
+
+function openModalJep(k, p, encQ, encA) {
+  activeGame.jepBoard[k] = true;
+  const box = document.getElementById('jep-inline-q');
+  if (!box) return;
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="text-sm font-extrabold">${decodeURIComponent(encQ)}</div><div class="text-xs text-slate-500">(${decodeURIComponent(encA)})</div><div class="flex justify-center gap-2 pt-1"><button type="button" onclick="activeGame.jepTeams[0]+=${p}; renderGameModal();" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">+${p} (1-топ)</button><button type="button" onclick="activeGame.jepTeams[1]+=${p}; renderGameModal();" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">+${p} (2-топ)</button></div>`;
+}
+
+function pickMemory(ci) {
+  const g = activeGame;
+  if (g.memRevealed.includes(ci) || g.matched.includes(ci)) return;
+  g.memRevealed.push(ci);
+  playTone(500, 0.05);
+  renderGameModal();
+  if (g.memRevealed.length === 2) {
+    const [a, b] = g.memRevealed;
+    if (g.memDeck[a].k === g.memDeck[b].k) {
+      g.matched.push(a, b); g.memRevealed = []; playTone(780, 0.12);
+      if (g.matched.length === g.memDeck.length) celebrate();
+      renderGameModal();
+    } else {
+      setTimeout(() => { if (activeGame) { activeGame.memRevealed = []; renderGameModal(); } }, 650);
+    }
+  }
+}
+
+let mWheelAng = 0;
+function drawModalWheel() {
+  const c = document.getElementById('modal-wheel-canvas'); if (!c || !activeGame) return;
+  const ctx = c.getContext('2d'), items = activeGame.pairs.map(p => p.q), arc = (2 * Math.PI) / items.length;
+  const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6'];
+  ctx.clearRect(0, 0, 280, 280);
+  items.forEach((lbl, i) => {
+    const s = mWheelAng + i * arc;
+    ctx.beginPath(); ctx.moveTo(140, 140); ctx.arc(140, 140, 130, s, s + arc);
+    ctx.fillStyle = colors[i % colors.length]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(140, 140); ctx.rotate(s + arc / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Inter';
+    ctx.fillText(lbl.slice(0, 13), 120, 4); ctx.restore();
+  });
+}
+function spinModalWheel() {
+  let v = 0.35 + Math.random() * 0.25;
+  const step = () => {
+    mWheelAng += v; v *= 0.97; drawModalWheel();
+    if (v > 0.005) requestAnimationFrame(step);
+    else {
+      const items = activeGame.pairs, arc = (2 * Math.PI) / items.length;
+      const norm = ((1.5 * Math.PI - mWheelAng) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      const hit = items[Math.floor(norm / arc) % items.length];
+      document.getElementById('modal-wheel-res').textContent = `🎉 ${hit.q} → ${hit.a}`;
+      celebrate();
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+/* ==========================================================================
+   VISUAL AID & MEDIA INTERACTIVE VIEWER (EDITABLE + ANIMATED + SPEECH)
+   ========================================================================== */
+
+let active3DAnim = null;
+function init3DCanvas(canvasId, seed = 1) {
+  if (active3DAnim) { cancelAnimationFrame(active3DAnim); active3DAnim = null; }
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof THREE === 'undefined') return;
+  try {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(canvas.clientWidth || 280, canvas.clientHeight || 160, false);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, (canvas.clientWidth || 280) / (canvas.clientHeight || 160), 0.1, 100);
+    camera.position.z = 3.5;
+    const light = new THREE.DirectionalLight(0xffffff, 1.2);
+    light.position.set(2, 3, 4);
+    scene.add(light);
+    scene.add(new THREE.AmbientLight(0x404060, 0.9));
+
+    const h = hashSeed(seed);
+    const geomType = h % 4;
+    const colors = [0x4f46e5, 0x10b981, 0xf59e0b, 0x06b6d4, 0xec4899];
+    const mat = new THREE.MeshStandardMaterial({ color: colors[(h >>> 3) % colors.length], roughness: 0.3, metalness: 0.4, wireframe: (h % 7 === 0) });
+    let mesh;
+    if (geomType === 0) mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(0.75, 0.25, 64, 16), mat);
+    else if (geomType === 1) mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 0), mat);
+    else if (geomType === 2) mesh = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.28, 16, 48), mat);
+    else mesh = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.6, 6), mat);
+    scene.add(mesh);
+
+    const animate = () => {
+      if (!document.getElementById(canvasId)) return;
+      mesh.rotation.x += 0.012;
+      mesh.rotation.y += 0.018;
+      renderer.render(scene, camera);
+      active3DAnim = requestAnimationFrame(animate);
+    };
+    animate();
+  } catch (e) {}
+}
+
+function openItemModal(id, type, isCustom) {
+  let item = isCustom ? store.customItems.find(x => x.id === id) : getCatalogItem(type, parseInt(id.split('_').pop(), 10) || 1);
+  if (!item) return;
+  const kz = state.lang === 'kz';
+  const title = kz ? item.titleKz : item.titleRu, desc = kz ? item.descKz : item.descRu;
+
+  openModal(`
+    <div class="space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${item.platform || item.type} • ${item.grade} ${kz ? 'сынып' : 'класс'}</span>
+          <h2 id="vis-modal-title" class="text-xl font-extrabold text-slate-900 mt-2">${title}</h2>
+          ${item.authorName ? `<div class="text-xs text-slate-500 mt-1">${kz ? 'Авторы:' : 'Автор:'} ${item.authorName}</div>` : ''}
+        </div>
+        <button type="button" onclick="closeModal()" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="vis-modal-desc" class="text-sm text-slate-700 leading-relaxed">${desc}</p>
+      ${item.mediaData && item.mediaData.startsWith('data:image') ? `<img src="${item.mediaData}" class="max-h-72 rounded-2xl border border-slate-200 mx-auto shadow" />` : ''}
+      ${type === 'visual' ? `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="grid md:grid-cols-2 gap-3">
+            <div id="vis-svg-wrap">${getAnimatedVisualSVG(item.subject, title, true, item.seed || 1)}</div>
+            <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 flex flex-col items-center justify-center">
+              <canvas id="vis-3d-canvas" width="280" height="160" class="w-full h-36"></canvas>
+              <span class="absolute top-1.5 left-2 text-[10px] font-bold text-cyan-300 bg-slate-900/70 px-2 py-0.5 rounded">3D WebGL</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+            <span class="font-bold text-slate-600">${kz ? 'Интерактивті элементтер:' : 'Интерактив:'}</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${item.subject === 'chemistry' ? ['H (1)', 'C (6)', 'O (8)', 'Na (11)', 'Fe (26)', 'Au (79)'].map(el => `<button type="button" onclick="showToast('${el}'); speakText('${el}');" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">${el}</button>`).join('') : ''}
+              ${item.subject === 'biology' ? ['Ядро', 'Митохондрия', 'Хлоропласт', 'Мембрана'].map(el => `<button type="button" onclick="showToast('${el}'); speakText('${el}');" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold">${el}</button>`).join('') : ''}
+              <button type="button" onclick="downloadVisualSvg('${safeEnc(title)}')" class="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">⬇️ SVG</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2 text-xs">
+            <input id="vis-edit-title" type="text" value="${title}" oninput="document.getElementById('vis-modal-title').textContent=this.value" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" placeholder="${kz ? 'Тақырыбын өзгерту...' : 'Изменить заголовок...'}" />
+            <input id="vis-edit-desc" type="text" value="${desc}" oninput="document.getElementById('vis-modal-desc').textContent=this.value" class="px-3 py-2 rounded-xl border border-slate-200 bg-white" placeholder="${kz ? 'Мәтінін өзгерту...' : 'Изменить текст...'}" />
+          </div>
+        </div>
+      ` : ''}
+      ${item.link ? `<div><a href="${item.link}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 underline"><i data-lucide="external-link" class="w-4 h-4"></i> ${item.link}</a></div>` : ''}
+      <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="speakText(document.getElementById('vis-modal-title').textContent + '. ' + document.getElementById('vis-modal-desc').textContent)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">🔊 ${kz ? 'Дауыстап оқу' : 'Озвучить'}</button>
+        <button type="button" onclick="attachToKmzh('${safeEnc(title)}'); closeModal();" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ ${t('addToKmzh')}</button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">${kz ? 'Басып шығару' : 'Печать'}</button>
+      </div>
+    </div>
+  `);
+  if (type === 'visual') setTimeout(() => init3DCanvas('vis-3d-canvas', item.seed || 1), 40);
+}
+
+/* ==========================================================================
+   ADD RESOURCE, GROUPING STUDIO, LABS, WEEKS, KMZH, PORTFOLIO, ADMIN
+   ========================================================================== */
+function openAddResourceModal(defaultType = 'game') {
+  const kz = state.lang === 'kz';
+  openModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">${kz ? 'Өз материалыңызды қосу' : 'Добавить свой материал'}</h2>
+        <button type="button" onclick="closeModal()" class="p-2 rounded-lg bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="add-resource-form" class="space-y-3 text-sm">
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Түрі' : 'Тип'}</label>
+            <select id="res-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="game" ${defaultType === 'game' ? 'selected' : ''}>${kz ? 'Ойын' : 'Игра'}</option>
+              <option value="method" ${defaultType === 'method' ? 'selected' : ''}>${kz ? 'Әдіс-тәсіл' : 'Метод/приём'}</option>
+              <option value="visual" ${defaultType === 'visual' ? 'selected' : ''}>${kz ? 'Көрнекілік / Фото / Құжат' : 'Наглядность / Фото / Документ'}</option>
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Пән' : 'Предмет'}</label><select id="res-subject" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">${SUBJECTS.map(s => `<option value="${s.id}">${kz ? s.kz : s.ru}</option>`).join('')}</select></div>
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Сынып' : 'Класс'}</label><select id="res-grade" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">${Array.from({ length: 11 }, (_, i) => i + 1).map(g => `<option value="${g}">${g}</option>`).join('')}</select></div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Атауы' : 'Название'} *</label><input id="res-title" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Формат' : 'Формат'}</label><select id="res-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white mb-2"><option value="group">${t('modeGroup')}</option><option value="individual">${t('modeIndividual')}</option><option value="pair">${t('modePair')}</option><option value="class">${t('modeClass')}</option></select><select id="res-fmt" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">${GAME_FORMATS.map(gf => `<option value="${gf.id}">${gf.name}</option>`).join('')}</select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">${kz ? 'Сипаттамасы немесе сөздер (Сұрақ|Жауап)' : 'Описание или слова (Вопрос|Ответ)'}</label><textarea id="res-desc" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea></div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Сілтеме' : 'Ссылка'}</label><input id="res-link" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          <div><label class="block text-xs font-semibold mb-1">${kz ? 'Фото немесе құжат' : 'Фото или документ'}</label><input id="res-file" type="file" accept="image/*,.pdf,.doc,.docx" class="w-full text-xs text-slate-500" /></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">${kz ? 'Сақтау және жариялау' : 'Сохранить'}</button>
+      </form>
+    </div>
+  `);
+  document.getElementById('add-resource-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fileInput = document.getElementById('res-file');
+    const saveItem = (mediaData) => {
+      const title = document.getElementById('res-title').value.trim(), desc = document.getElementById('res-desc').value.trim();
+      const fmtId = document.getElementById('res-fmt').value, fmtObj = GAME_FORMATS.find(x => x.id === fmtId);
+      const id = 'c_' + Date.now();
+      store.customItems.unshift({
+        id, type: document.getElementById('res-type').value, format: fmtId,
+        authorId: state.currentUser.id, authorName: state.currentUser.fullName,
+        titleKz: title, titleRu: title, subject: document.getElementById('res-subject').value,
+        grade: parseInt(document.getElementById('res-grade').value, 10), mode: document.getElementById('res-mode').value,
+        platform: fmtObj ? fmtObj.name : 'Мұғалім', descKz: desc, descRu: desc,
+        link: document.getElementById('res-link').value.trim(), mediaData: mediaData || '', createdAt: new Date().toISOString().slice(0, 10)
+      });
+      if (desc.includes('|')) store.customWords[id] = desc.split('\n').map(s => s.trim()).filter(Boolean);
+      saveStore(); closeModal(); showToast(t('saveSuccess')); renderMain();
+    };
+    if (fileInput.files && fileInput.files[0]) { const r = new FileReader(); r.onload = () => saveItem(r.result); r.readAsDataURL(fileInput.files[0]); }
+    else saveItem('');
+  });
+}
+
+function renderStudioView() {
+  const kz = state.lang === 'kz', m = state.studioMode;
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-extrabold text-slate-900">${t('navGrouping')}</h1>
+        <button type="button" onclick="state.soundMuted = !state.soundMuted; renderMain();" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="${state.soundMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>
+          ${state.soundMuted ? (kz ? 'Дыбыс өшірулі' : 'Без звука') : (kz ? 'Дыбыс қосулы' : 'Звук вкл')}
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${[{ id: 'wheel', kz: 'Сәттілік дөңгелегі', ru: 'Колесо фортуны' }, { id: 'grouping', kz: 'Топқа бөлу әдістері', ru: 'Деление на группы' }, { id: 'quiz', kz: 'Блиц-Викторина', ru: 'Блиц-Викторина' }, { id: 'jeopardy', kz: 'Своя игра (4×4)', ru: 'Своя игра (4×4)' }].map(tab => `
+          <button type="button" onclick="state.studioMode='${tab.id}'; renderMain();" class="px-4 py-2 rounded-xl text-xs font-bold transition ${m === tab.id ? 'bg-indigo-600 text-white shadow' : 'bg-white border border-slate-200 text-slate-700'}">${kz ? tab.kz : tab.ru}</button>
+        `).join('')}
+      </div>
+      <div id="studio-stage" class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6"></div>
+    </div>
+  `;
+}
+
+let wheelAngle = 0, wheelSpinning = false;
+function initStudioAfterRender() {
+  const stage = document.getElementById('studio-stage'); if (!stage) return;
+  const kz = state.lang === 'kz';
+  if (state.studioMode === 'wheel') {
+    stage.innerHTML = `
+      <div class="grid md:grid-cols-2 gap-6 items-center">
+        <div class="flex flex-col items-center">
+          <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[20px] border-t-rose-600 mx-auto mb-1"></div>
+          <canvas id="wheel-canvas" width="320" height="320" class="max-w-full h-auto"></canvas>
+          <button type="button" onclick="spinWheel()" class="mt-4 px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg">${kz ? 'Дөңгелекті айналдыру!' : 'Крутить колесо!'}</button>
+          <div id="wheel-winner" class="mt-3 text-lg font-extrabold text-emerald-600 min-h-[28px]"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">${kz ? 'Сөздер немесе оқушылар тізімі (өзгерте аласыз):' : 'Список слов или учеников (редактируемый):'}</label>
+          <textarea id="wheel-items" rows="10" oninput="drawWheel()" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium">Әлихан\nАружан\nНұрсұлтан\nМәдина\nЕрасыл\nАйша\nБекзат\nДана</textarea>
+        </div>
+      </div>
+    `;
+    drawWheel();
+  } else if (state.studioMode === 'grouping') {
+    stage.innerHTML = `
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="space-y-3">
+          <label class="block text-xs font-bold text-slate-700">${kz ? 'Сынып тізімі:' : 'Список класса:'}</label>
+          <textarea id="grp-names" rows="10" class="w-full p-3 rounded-xl border border-slate-200 text-sm">Әлихан\nАружан\nНұрсұлтан\nМәдина\nЕрасыл\nАйша\nБекзат\nДана\nСанжар\nКәусар\nДиас\nЖансая</textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-semibold mb-1">${kz ? 'Топ саны' : 'Кол-во групп'}</label><input id="grp-count" type="number" min="2" max="8" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-[11px] font-semibold mb-1">${kz ? 'Бөлу әдісі' : 'Метод'}</label><select id="grp-method" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white"><option value="colors">${kz ? 'Түрлі-түсті карточкалар' : 'Цветные карточки'}</option><option value="animals">${kz ? 'Жануарлар / Стихиялар' : 'Животные'}</option><option value="mosaic">${kz ? 'Мозаика' : 'Мозаика'}</option><option value="leaders">${kz ? 'Топ басшысы' : 'Лидеры'}</option></select></div>
+          </div>
+          <button type="button" onclick="generateGroups()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">${kz ? 'Топқа бөлу!' : 'Разделить!'}</button>
+        </div>
+        <div id="grp-output" class="md:col-span-2 grid sm:grid-cols-2 gap-3 content-start"><div class="col-span-full text-sm text-slate-400 p-8 text-center border-2 border-dashed border-slate-200 rounded-2xl">${kz ? '«Топқа бөлу!» батырмасын басыңыз' : 'Нажмите «Разделить!»'}</div></div>
+      </div>
+    `;
+  } else if (state.studioMode === 'quiz') renderMiniQuiz(stage);
+  else if (state.studioMode === 'jeopardy') renderJeopardy(stage);
+}
+
+function drawWheel() {
+  const canvas = document.getElementById('wheel-canvas'), txt = document.getElementById('wheel-items'); if (!canvas || !txt) return;
+  const items = txt.value.split('\n').map(s => s.trim()).filter(Boolean), ctx = canvas.getContext('2d'), cx = 160, cy = 160, r = 148;
+  ctx.clearRect(0, 0, 320, 320); if (!items.length) return;
+  const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#ef4444', '#14b8a6'], arc = (2 * Math.PI) / items.length;
+  items.forEach((lbl, i) => {
+    const start = wheelAngle + i * arc;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + arc); ctx.fillStyle = colors[i % colors.length]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + arc / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Inter'; ctx.fillText(lbl.slice(0, 14), r - 14, 5); ctx.restore();
+  });
+}
+function spinWheel() {
+  if (wheelSpinning) return;
+  const items = document.getElementById('wheel-items').value.split('\n').map(s => s.trim()).filter(Boolean); if (!items.length) return;
+  wheelSpinning = true; let v = 0.35 + Math.random() * 0.25;
+  const step = () => {
+    wheelAngle += v; v *= 0.975; drawWheel();
+    if (v > 0.004) { if (Math.random() < 0.25) playTone(440 + v * 500, 0.03); requestAnimationFrame(step); }
+    else {
+      wheelSpinning = false; const arc = (2 * Math.PI) / items.length, norm = ((1.5 * Math.PI - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      document.getElementById('wheel-winner').textContent = '🎉 ' + items[Math.floor(norm / arc) % items.length]; celebrate();
+    }
+  };
+  requestAnimationFrame(step);
+}
+function generateGroups() {
+  const names = document.getElementById('grp-names').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const count = Math.min(8, Math.max(2, parseInt(document.getElementById('grp-count').value, 10) || 4)), method = document.getElementById('grp-method').value;
+  const groups = Array.from({ length: count }, () => []);
+  [...names].sort(() => Math.random() - 0.5).forEach((n, i) => groups[i % count].push(n));
+  const themes = { colors: ['Көк', 'Жасыл', 'Сары', 'Қызыл', 'Күлгін', 'Қызғылт', 'Ақ', 'Қоңыр'], animals: ['Бүркіт', 'Барыс', 'Тұлпар', 'Сұңқар', 'Арыстан', 'Қасқыр', 'Аққу', 'Бөрі'], mosaic: ['Пазл 1', 'Пазл 2', 'Пазл 3', 'Пазл 4', 'Пазл 5', 'Пазл 6', 'Пазл 7', 'Пазл 8'], leaders: ['1-топ', '2-топ', '3-топ', '4-топ', '5-топ', '6-топ', '7-топ', '8-топ'] };
+  document.getElementById('grp-output').innerHTML = groups.map((g, idx) => `<div class="p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40"><div class="font-extrabold text-sm mb-2">${themes[method][idx]} (${g.length})</div><ul class="space-y-1 text-xs">${g.map((m, mi) => `<li>${mi === 0 && method === 'leaders' ? '👑 ' : '• '}${m}</li>`).join('')}</ul></div>`).join('');
+  celebrate();
+}
+
+let quizIdx = 0, quizScore = 0;
+const QUIZ_BANK = [
+  { qKz: 'Қазақстанда ҚМЖ қай бұйрыққа сәйкес жасалады?', qRu: 'По какому приказу в РК составляется КСП?', opts: ['№130 бұйрық', '№100 бұйрық', '№55 бұйрық', '№200 бұйрық'], a: 0 },
+  { qKz: 'Ом заңының формуласы қандай?', qRu: 'Какова формула закона Ома?', opts: ['I = U / R', 'F = m · a', 'E = m · c²', 'P = U · I'], a: 0 },
+  { qKz: 'Судың химиялық формуласы?', qRu: 'Химическая формула воды?', opts: ['CO₂', 'H₂O', 'NaCl', 'O₂'], a: 1 },
+  { qKz: 'Үшбұрыштың ішкі бұрыштарының қосындысы?', qRu: 'Сумма углов треугольника?', opts: ['90°', '360°', '180°', '270°'], a: 2 }
+];
+function renderMiniQuiz(stage) {
+  const kz = state.lang === 'kz';
+  if (quizIdx >= QUIZ_BANK.length) {
+    celebrate();
+    stage.innerHTML = `<div class="text-center py-8 space-y-3"><div class="text-4xl">🏆</div><h3 class="text-xl font-extrabold">${kz ? 'Викторина аяқталды!' : 'Завершено!'}</h3><p class="text-sm">${quizScore} / ${QUIZ_BANK.length}</p><button type="button" onclick="quizIdx=0; quizScore=0; initStudioAfterRender();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${kz ? 'Қайта бастау' : 'Заново'}</button></div>`;
+    return;
+  }
+  const q = QUIZ_BANK[quizIdx];
+  stage.innerHTML = `<div class="max-w-xl mx-auto space-y-4"><div class="flex justify-between text-xs font-bold text-slate-400"><span>${quizIdx + 1}/${QUIZ_BANK.length}</span><span>${quizScore}</span></div><h3 class="text-lg font-extrabold">${kz ? q.qKz : q.qRu}</h3><div class="grid sm:grid-cols-2 gap-3">${q.opts.map((o, i) => `<button type="button" onclick="answerQuiz(${i})" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 font-bold text-sm text-left">${o}</button>`).join('')}</div></div>`;
+}
+function answerQuiz(i) { if (i === QUIZ_BANK[quizIdx].a) { quizScore++; playTone(740, 0.12); showToast('+1!'); } else playTone(240, 0.15); quizIdx++; initStudioAfterRender(); }
+
+let jepScore = 0, jepUsed = {};
+function renderJeopardy(stage) {
+  const kz = state.lang === 'kz', cats = ['Математика', 'Физика', 'Тарих', 'Логика'], pts = [100, 200, 300, 400];
+  stage.innerHTML = `<div class="space-y-4"><div class="flex justify-between"><div class="text-sm font-extrabold text-indigo-700">${kz ? 'Ұпай:' : 'Счёт:'} ${jepScore}</div><button type="button" onclick="jepScore=0; jepUsed={}; initStudioAfterRender();" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold">${kz ? 'Тазалау' : 'Сброс'}</button></div><div class="grid grid-cols-4 gap-2.5">${cats.map(c => `<div class="p-2.5 rounded-xl bg-slate-900 text-white text-center text-xs font-bold">${c}</div>`).join('')}${pts.map((p, r) => cats.map((c, ci) => { const k = `${r}_${ci}`, u = jepUsed[k]; return `<button type="button" ${u ? 'disabled' : ''} onclick="playJeopardy('${k}','${c}',${p})" class="p-4 rounded-xl font-extrabold text-base ${u ? 'bg-slate-100 text-slate-300' : 'bg-indigo-600 text-white'}">${u ? '✓' : p}</button>`; }).join('')).join('')}</div></div>`;
+}
+function playJeopardy(k, c, p) {
+  jepUsed[k] = true; const kz = state.lang === 'kz';
+  openModal(`<div class="space-y-4 text-center"><div class="text-xs font-bold text-indigo-600">${c} • ${p}</div><h3 class="text-lg font-extrabold">${c}: ${p} ${kz ? 'ұпайлық тапсырма' : 'баллов'}</h3><div class="flex justify-center gap-3"><button type="button" onclick="jepScore+=${p}; closeModal(); initStudioAfterRender(); celebrate();" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">+${p}</button><button type="button" onclick="closeModal(); initStudioAfterRender();" class="px-5 py-2.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">0</button></div></div>`);
+}
+
+function renderLabsView() {
+  const kz = state.lang === 'kz', m = state.labMode, f = state.filters.lab;
+  const pageSize = 12, start = (f.page - 1) * pageSize;
+  const labItems = [];
+  for (let i = 1; i <= 10000; i++) {
+    const h = hashSeed(i + 777);
+    const subj = SUBJECTS[h % SUBJECTS.length];
+    const topics = TOPICS_BY_SUBJECT[subj.id] || TOPICS_BY_SUBJECT.physics;
+    const topic = topics[(h >>> 4) % topics.length];
+    const grade = ((h >>> 8) % 11) + 1;
+    const simTypes = ['ohm', 'ph', 'micro', 'graph', '3d'];
+    const sim = simTypes[(h >>> 12) % simTypes.length];
+    if (f.subject !== 'all' && subj.id !== f.subject) continue;
+    if (f.grade !== 'all' && String(grade) !== String(f.grade)) continue;
+    const title = kz ? `Зертхана №${i}: ${topic[0]}` : `Лабораторная №${i}: ${topic[1]}`;
+    if (f.q && !title.toLowerCase().includes(f.q.toLowerCase())) continue;
+    labItems.push({ i, subj, topic, grade, sim, title });
+    if (labItems.length >= start + pageSize && !f.q && f.subject === 'all' && f.grade === 'all') break;
+  }
+  const totalLabs = (f.q || f.subject !== 'all' || f.grade !== 'all') ? labItems.length : 10000;
+  const visibleLabs = labItems.slice(start, start + pageSize);
+
+  return `
+    <div class="space-y-5">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">${t('navLabs')} (10 000+)</h1>
+        <p class="text-xs text-slate-500 mt-0.5">${kz ? 'Интерактивті симуляторлар және 1–11 сыныпқа арналған 10 000 зертханалық жұмыс' : 'Интерактивные симуляторы и 10 000 лабораторных работ для 1–11 классов'}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${[
+          { id: 'ohm', kz: '⚡ Физика: Ом заңы', ru: '⚡ Физика: Закон Ома' },
+          { id: 'ph', kz: '🧪 Химия: pH Индикатор', ru: '🧪 Химия: pH' },
+          { id: 'micro', kz: '🔬 Биология: Микроскоп', ru: '🔬 Биология: Микроскоп' },
+          { id: 'graph', kz: '📈 Математика: Графиктер', ru: '📈 Математика: Графики' },
+          { id: '3d', kz: '🧊 3D WebGL Симулятор', ru: '🧊 3D WebGL Симулятор' }
+        ].map(tb => `<button type="button" onclick="state.labMode='${tb.id}'; renderMain();" class="px-4 py-2 rounded-xl text-xs font-bold ${m === tb.id ? 'bg-cyan-600 text-white shadow' : 'bg-white border border-slate-200 text-slate-700'}">${kz ? tb.kz : tb.ru}</button>`).join('')}
+      </div>
+      <div id="lab-stage" class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6"></div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-extrabold text-base">${kz ? '10 000 зертханалық жұмыстар базасы' : 'База из 10 000 лабораторных работ'} (${totalLabs.toLocaleString()})</h3>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" value="${f.q}" oninput="state.filters.lab.q=this.value; state.filters.lab.page=1; renderMain();" placeholder="${t('searchPlaceholder')}" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs" />
+            <select onchange="state.filters.lab.subject=this.value; state.filters.lab.page=1; renderMain();" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white">
+              <option value="all">${t('allSubjects')}</option>
+              ${SUBJECTS.map(s => `<option value="${s.id}" ${f.subject === s.id ? 'selected' : ''}>${kz ? s.kz : s.ru}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${visibleLabs.map(lb => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between card-hover">
+              <div>
+                <div class="text-[11px] font-bold text-cyan-700 uppercase">${lb.grade}-${kz ? 'сынып' : 'кл'} • ${lb.sim.toUpperCase()}</div>
+                <div class="font-bold text-sm text-slate-900 mt-1">${lb.title}</div>
+              </div>
+              <button type="button" onclick="state.labMode='${lb.sim}'; renderMain(); window.scrollTo({top:0,behavior:'smooth'});" class="mt-3 px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-bold self-start">${kz ? 'Симуляторды ашу →' : 'Запустить →'}</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="flex justify-between text-xs font-bold pt-2">
+          <button type="button" ${f.page <= 1 ? 'disabled' : ''} onclick="state.filters.lab.page=Math.max(1,state.filters.lab.page-1); renderMain();" class="px-3 py-1.5 rounded-lg bg-slate-100 disabled:opacity-40">${t('prevPage')}</button>
+          <span>${f.page} / ${Math.max(1, Math.ceil(totalLabs / pageSize))}</span>
+          <button type="button" onclick="state.filters.lab.page++; renderMain();" class="px-3 py-1.5 rounded-lg bg-slate-100">${t('nextPage')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function initLabAfterRender() {
+  const stage = document.getElementById('lab-stage'); if (!stage) return; const kz = state.lang === 'kz';
+  if (state.labMode === '3d') {
+    stage.innerHTML = `<div class="grid md:grid-cols-2 gap-6 items-center"><canvas id="lab-3d-canvas" width="400" height="240" class="w-full h-60 bg-slate-950 rounded-2xl"></canvas><div class="space-y-3"><h3 class="font-extrabold text-lg">3D WebGL ${kz ? 'Модельдеу зертханасы' : 'Лаборатория моделирования'}</h3><p class="text-xs text-slate-600">${kz ? 'Кристалл торлар, молекулалар және геометриялық денелерді 3D кеңістікте зерттеу.' : 'Исследование кристаллических решёток, молекул и геометрических тел в 3D.'}</p><div class="flex gap-2">${[1,2,3,4].map(n => `<button type="button" onclick="init3DCanvas('lab-3d-canvas', ${n * 17})" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">3D №${n}</button>`).join('')}</div></div></div>`;
+    init3DCanvas('lab-3d-canvas', 17);
+  } else if (state.labMode === 'ohm') {
+    stage.innerHTML = `<div class="grid md:grid-cols-2 gap-6 items-center"><canvas id="lab-canvas" width="420" height="260" class="w-full bg-slate-950 rounded-2xl"></canvas><div class="space-y-4"><h3 class="font-extrabold text-lg">I = U / R</h3><div><label class="flex justify-between text-xs font-bold"><span>U</span><span id="ohm-u-val">12 V</span></label><input id="ohm-u" type="range" min="1" max="24" value="12" oninput="drawOhmLab()" class="w-full" /></div><div><label class="flex justify-between text-xs font-bold"><span>R</span><span id="ohm-r-val">6 Ω</span></label><input id="ohm-r" type="range" min="1" max="20" value="6" oninput="drawOhmLab()" class="w-full" /></div><div class="p-4 rounded-2xl bg-cyan-50 text-center"><div id="ohm-i-val" class="text-3xl font-extrabold text-cyan-900">2.00 A</div></div></div></div>`;
+    drawOhmLab();
+  } else if (state.labMode === 'ph') {
+    stage.innerHTML = `<div class="grid md:grid-cols-2 gap-6 items-center"><div class="flex justify-center"><div class="w-40 h-48 rounded-b-3xl border-4 border-slate-300 border-t-0 flex items-end overflow-hidden bg-slate-50"><div id="ph-liquid" class="w-full h-3/4 transition-colors duration-300 flex items-center justify-center text-white font-extrabold text-xl">pH 7</div></div></div><div class="space-y-4"><h3 class="font-extrabold text-lg">pH 0–14</h3><input id="ph-slider" type="range" min="0" max="14" step="0.5" value="7" oninput="updatePhLab()" class="w-full" /><div id="ph-label" class="p-4 rounded-2xl bg-emerald-50 text-sm font-bold text-emerald-800"></div></div></div>`;
+    updatePhLab();
+  } else if (state.labMode === 'micro') {
+    stage.innerHTML = `<div class="grid md:grid-cols-2 gap-6 items-center"><div class="flex justify-center"><canvas id="micro-canvas" width="280" height="280" class="rounded-full border-8 border-slate-800 bg-slate-950"></canvas></div><div class="space-y-4"><select id="micro-spec" onchange="drawMicroLab()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"><option value="onion">${kz ? 'Пияз жасушасы' : 'Клетка лука'}</option><option value="blood">${kz ? 'Эритроциттер' : 'Эритроциты'}</option><option value="amoeba">${kz ? 'Амёба' : 'Амёба'}</option></select><input id="micro-zoom" type="range" min="40" max="400" step="20" value="100" oninput="drawMicroLab()" class="w-full" /><div id="micro-zoom-val" class="text-xs font-bold">100x</div></div></div>`;
+    drawMicroLab();
+  } else if (state.labMode === 'graph') {
+    stage.innerHTML = `<div class="grid md:grid-cols-2 gap-6 items-center"><canvas id="graph-canvas" width="400" height="280" class="w-full bg-white rounded-2xl border border-slate-200"></canvas><div class="space-y-4"><h3 class="font-extrabold text-lg">y = a·x² + b·x + c</h3><div><label class="text-xs font-bold">a = <span id="ga-v">1</span></label><input id="ga" type="range" min="-3" max="3" step="0.5" value="1" oninput="drawGraphLab()" class="w-full" /></div><div><label class="text-xs font-bold">b = <span id="gb-v">0</span></label><input id="gb" type="range" min="-5" max="5" step="0.5" value="0" oninput="drawGraphLab()" class="w-full" /></div><div><label class="text-xs font-bold">c = <span id="gc-v">0</span></label><input id="gc" type="range" min="-5" max="5" step="0.5" value="0" oninput="drawGraphLab()" class="w-full" /></div></div></div>`;
+    drawGraphLab();
+  }
+}
+function drawOhmLab() { const u = +document.getElementById('ohm-u').value, r = +document.getElementById('ohm-r').value, i = u / r; document.getElementById('ohm-u-val').textContent = u + ' V'; document.getElementById('ohm-r-val').textContent = r + ' Ω'; document.getElementById('ohm-i-val').textContent = i.toFixed(2) + ' A'; const c = document.getElementById('lab-canvas'), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 420, 260); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(50, 40, 320, 180); ctx.beginPath(); ctx.arc(210, 40, 22, 0, Math.PI * 2); ctx.fillStyle = `rgba(250,204,21,${0.2 + Math.min(1, i / 4) * 0.8})`; ctx.fill(); ctx.strokeStyle = '#facc15'; ctx.stroke(); }
+function updatePhLab() { const ph = +document.getElementById('ph-slider').value, liq = document.getElementById('ph-liquid'), lbl = document.getElementById('ph-label'), kz = state.lang === 'kz'; liq.textContent = `pH ${ph}`; if (ph < 6.5) { liq.style.backgroundColor = '#dc2626'; lbl.textContent = kz ? 'Қышқылды' : 'Кислая'; } else if (ph > 7.5) { liq.style.backgroundColor = '#4f46e5'; lbl.textContent = kz ? 'Сілтілі' : 'Щелочная'; } else { liq.style.backgroundColor = '#10b981'; lbl.textContent = kz ? 'Бейтарап' : 'Нейтральная'; } }
+function drawMicroLab() { const s = document.getElementById('micro-spec').value, z = +document.getElementById('micro-zoom').value; document.getElementById('micro-zoom-val').textContent = z + 'x'; const c = document.getElementById('micro-canvas'), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 280, 280); ctx.save(); ctx.translate(140, 140); ctx.scale(z / 100, z / 100); if (s === 'onion') { ctx.strokeStyle = '#4ade80'; for (let x = -120; x < 120; x += 40) for (let y = -120; y < 120; y += 25) ctx.strokeRect(x, y, 38, 23); } else if (s === 'blood') { for (let k = 0; k < 20; k++) { ctx.beginPath(); ctx.arc(Math.sin(k * 7) * 90, Math.cos(k * 11) * 90, 10, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill(); } } else { ctx.beginPath(); ctx.arc(0, 0, 35, 0, Math.PI * 2); ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fill(); } ctx.restore(); }
+function drawGraphLab() { const a = +document.getElementById('ga').value, b = +document.getElementById('gb').value, cV = +document.getElementById('gc').value; document.getElementById('ga-v').textContent = a; document.getElementById('gb-v').textContent = b; document.getElementById('gc-v').textContent = cV; const c = document.getElementById('graph-canvas'), ctx = c.getContext('2d'); ctx.clearRect(0, 0, 400, 280); const ox = 200, oy = 140, s = 22; ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, 280); ctx.moveTo(0, oy); ctx.lineTo(400, oy); ctx.stroke(); ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let px = 0; px <= 400; px++) { const x = (px - ox) / s, py = oy - (a * x * x + b * x + cV) * s; if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke(); }
+
+function renderWeeksView() {
+  const kz = state.lang === 'kz';
+  return `<div class="space-y-6"><h1 class="text-2xl font-extrabold text-slate-900">${t('navWeeks')}</h1><div class="bg-white rounded-3xl border border-slate-200 p-4 grid sm:grid-cols-2 gap-3"><select id="week-subj" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">${SUBJECTS.map(s => `<option value="${s.id}">${kz ? s.kz : s.ru}</option>`).join('')}</select><input id="week-theme" type="text" value="${kz ? 'Білім мен ғылым — болашақ кілті' : 'Знания и наука — ключ к будущему'}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div><div class="bg-white rounded-3xl border border-slate-200 p-6 grid md:grid-cols-5 gap-3">${[{ d: kz ? 'Дүйсенбі' : 'Понедельник', t: kz ? 'Ашылу салтанаты, Флешмоб' : 'Открытие, Флешмоб' }, { d: kz ? 'Сейсенбі' : 'Вторник', t: kz ? 'Интеллектуалды квест' : 'Квест' }, { d: kz ? 'Сәрсенбі' : 'Среда', t: kz ? 'Ашық сабақтар' : 'Открытые уроки' }, { d: kz ? 'Бейсенбі' : 'Четверг', t: kz ? 'Жобалар жәрмеңкесі' : 'Проекты' }, { d: kz ? 'Жұма' : 'Пятница', t: kz ? 'Марапаттау' : 'Награждение' }].map((x, idx) => `<div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100"><div class="text-xs font-extrabold text-indigo-700">${idx + 1}-күн • ${x.d}</div><div class="text-xs text-slate-700 mt-1">${x.t}</div></div>`).join('')}</div><div class="bg-white rounded-3xl border border-slate-200 p-6 grid md:grid-cols-2 gap-6 items-center"><div class="space-y-3 no-print"><h3 class="font-extrabold text-lg">${kz ? 'Мадақтама генераторы' : 'Генератор Грамот'}</h3><input id="cert-school" type="text" value="№1 мектеп" oninput="updateCert()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /><input id="cert-name" type="text" value="Аружан Серікқызы" oninput="updateCert()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /><input id="cert-nom" type="text" value="${kz ? 'Белсенді қатысқаны үшін' : 'За активное участие'}" oninput="updateCert()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /><button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-xs">${kz ? 'Басып шығару' : 'Печать'}</button></div><div class="border-8 border-double border-amber-500 rounded-2xl p-6 text-center bg-amber-50/40"><div class="text-xs font-bold text-amber-700" id="cp-school">№1 мектеп</div><div class="text-2xl font-extrabold mt-2">${kz ? 'МАДАҚТАМА' : 'ГРАМОТА'}</div><div class="text-xl font-extrabold text-indigo-700 mt-2" id="cp-name">Аружан Серікқызы</div><div class="text-xs text-slate-700 mt-2" id="cp-nom">${kz ? 'Белсенді қатысқаны үшін' : 'За активное участие'}</div></div></div></div>`;
+}
+function updateCert() { document.getElementById('cp-school').textContent = document.getElementById('cert-school').value; document.getElementById('cp-name').textContent = document.getElementById('cert-name').value; document.getElementById('cp-nom').textContent = document.getElementById('cert-nom').value; }
+
+function renderKmzhView() {
+  const kz = state.lang === 'kz', myPlans = store.savedKmzh.filter(x => x.authorId === state.currentUser.id);
+  return `<div class="space-y-6"><div class="flex flex-wrap items-center justify-between gap-3 no-print"><h1 class="text-2xl font-extrabold text-slate-900">${t('navKmzh')}</h1>${state.kmzhDraft ? `<div class="flex gap-2"><button type="button" onclick="saveCurrentKmzh()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">💾 ${kz ? 'Сақтау' : 'Сохранить'}</button><button type="button" onclick="exportKmzhWord()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">📄 Word</button><button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">🖨️ PDF</button></div>` : ''}</div><div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-4 no-print"><div class="grid sm:grid-cols-4 gap-3"><input id="k-school" type="text" value="№1 мектеп" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" /><select id="k-subject" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${SUBJECTS.map(s => `<option value="${s.id}">${kz ? s.kz : s.ru}</option>`).join('')}</select><select id="k-grade" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${Array.from({ length: 11 }, (_, i) => i + 1).map(g => `<option value="${g}" ${g === 7 ? 'selected' : ''}>${g}</option>`).join('')}</select><input id="k-date" type="date" value="2026-12-10" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div><div class="grid sm:grid-cols-3 gap-3"><input id="k-section" type="text" placeholder="${kz ? 'Бөлім' : 'Раздел'}" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" /><input id="k-topic" type="text" placeholder="${kz ? 'Сабақтың тақырыбы' : 'Тема урока'}" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div><div class="grid sm:grid-cols-2 gap-3"><input id="k-goals" type="text" placeholder="${kz ? 'Оқу мақсаттары' : 'Цели обучения'}" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" /><input id="k-values" type="text" value="${kz ? 'Әділдік және жауапкершілік' : 'Справедливость и ответственность'}" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div><button type="button" onclick="generateUniqueKmzh()" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-sm">✨ ${kz ? 'Бірегей ҚМЖ құрастыру (№130)' : 'Создать уникальный КСП (№130)'}</button></div>${state.kmzhDraft ? renderKmzhDocument(state.kmzhDraft) : ''}${myPlans.length ? `<div class="bg-white rounded-3xl border border-slate-200 p-5 no-print"><h3 class="font-bold text-sm mb-2">${kz ? 'Сақталған ҚМЖ' : 'Сохранённые КСП'}</h3>${myPlans.map(p => `<div class="flex justify-between p-2.5 bg-slate-50 rounded-xl mb-1 text-xs"><span>${p.topic} (${p.grade})</span><button type="button" onclick="loadSavedKmzh('${p.id}')" class="text-indigo-600 font-bold">${kz ? 'Ашу' : 'Открыть'}</button></div>`).join('')}</div>` : ''}</div>`;
+}
+function generateUniqueKmzh() {
+  const kz = state.lang === 'kz', subjId = document.getElementById('k-subject').value, subjName = kz ? SUBJECTS.find(s => s.id === subjId).kz : SUBJECTS.find(s => s.id === subjId).ru;
+  const grade = document.getElementById('k-grade').value, topic = document.getElementById('k-topic').value.trim() || subjName;
+  const seed = Math.floor(Math.random() * 9000) + 1;
+  const m1 = getCatalogItem('method', seed), m2 = getCatalogItem('method', seed + 37), g1 = getCatalogItem('game', seed + 53), v1 = getCatalogItem('visual', seed + 71);
+  state.kmzhDraft = {
+    id: 'kmzh_' + Date.now(), authorId: state.currentUser.id, school: document.getElementById('k-school').value,
+    section: document.getElementById('k-section').value || 'Негізгі бөлім', teacher: state.currentUser.fullName,
+    date: document.getElementById('k-date').value, grade, topic,
+    progGoals: document.getElementById('k-goals').value || `${grade}.1.1.1 ${topic}`,
+    lessonGoals: `${topic}`, values: document.getElementById('k-values').value,
+    rows: [
+      { stage: kz ? 'Басы (5 мин)' : 'Начало (5 мин)', teacher: m1.titleKz, student: kz ? 'Топқа бөлінеді' : 'Делятся на группы', assess: 'ҚБ / ФО', resources: v1.titleKz },
+      { stage: kz ? 'Ортасы (15 мин)' : 'Середина (15 мин)', teacher: m2.titleKz, student: kz ? 'Тапсырма орындайды' : 'Выполняют задания', assess: kz ? 'Дескриптор (3 балл)' : 'Дескриптор', resources: state.kmzhAttachments.join(', ') || v1.titleKz },
+      { stage: kz ? 'Бекіту / Ойын (18 мин)' : 'Закрепление / Игра (18 мин)', teacher: g1.titleKz, student: kz ? 'Ойын арқылы бекітеді' : 'Закрепляют в игре', assess: '1–10 балл', resources: 'UstazHub 130' },
+      { stage: kz ? 'Соңы (7 мин)' : 'Конец (7 мин)', teacher: kz ? 'Рефлексия' : 'Рефлексия', student: kz ? 'Кері байланыс' : 'Обратная связь', assess: kz ? 'Қорытынды' : 'Итог', resources: kz ? 'Стикерлер' : 'Стикеры' }
+    ]
+  };
+  renderMain();
+}
+function renderKmzhDocument(d) {
+  const kz = state.lang === 'kz';
+  return `<div id="kmzh-print-area" class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+    <div class="text-center border-b pb-3"><div class="text-xs font-bold text-slate-500 uppercase">${d.school}</div><div class="text-base font-extrabold mt-1">${kz ? 'Қысқа мерзімді (сабақ) жоспары (№130 бұйрық)' : 'Краткосрочный (поурочный) план (Приказ №130)'}</div></div>
+    <table class="w-full text-xs border-collapse border border-slate-300">
+      <tr><td class="border p-2 font-bold bg-slate-50 w-1/3">${kz ? 'Бөлім' : 'Раздел'}</td><td class="border p-2" contenteditable="true">${d.section}</td></tr>
+      <tr><td class="border p-2 font-bold bg-slate-50">${kz ? 'Педагогтің аты-жөні' : 'ФИО педагога'}</td><td class="border p-2" contenteditable="true">${d.teacher}</td></tr>
+      <tr><td class="border p-2 font-bold bg-slate-50">${kz ? 'Күні / Сынып' : 'Дата / Класс'}</td><td class="border p-2" contenteditable="true">${d.date} • ${d.grade} ${kz ? 'сынып (Қатысқаны: ___ / Қатыспағаны: ___)' : 'класс (Присут.: ___ / Отсут.: ___)'}</td></tr>
+      <tr><td class="border p-2 font-bold bg-slate-50">${kz ? 'Сабақтың тақырыбы' : 'Тема урока'}</td><td class="border p-2 font-bold" contenteditable="true">${d.topic}</td></tr>
+      <tr><td class="border p-2 font-bold bg-slate-50">${kz ? 'Оқыту мақсаттары' : 'Цели обучения'}</td><td class="border p-2" contenteditable="true">${d.progGoals}</td></tr>
+      <tr><td class="border p-2 font-bold bg-slate-50">${kz ? 'Сабақтың мақсаты' : 'Цели урока'}</td><td class="border p-2" contenteditable="true">${d.lessonGoals}</td></tr>
+      <tr><td class="border p-2 font-bold bg-slate-50">${kz ? 'Құндылықтар' : 'Ценности'}</td><td class="border p-2" contenteditable="true">${d.values}</td></tr>
+    </table>
+    <table class="w-full text-xs border-collapse border border-slate-300">
+      <thead class="bg-indigo-50"><tr><th class="border p-2">${kz ? 'Кезең / Уақыт' : 'Этап / Время'}</th><th class="border p-2">${kz ? 'Педагогтің әрекеті' : 'Действия педагога'}</th><th class="border p-2">${kz ? 'Оқушының әрекеті' : 'Действия ученика'}</th><th class="border p-2">${kz ? 'Бағалау' : 'Оценивание'}</th><th class="border p-2">${kz ? 'Ресурстар' : 'Ресурсы'}</th></tr></thead>
+      <tbody>${d.rows.map(r => `<tr><td class="border p-2 font-semibold" contenteditable="true">${r.stage}</td><td class="border p-2" contenteditable="true">${r.teacher}</td><td class="border p-2" contenteditable="true">${r.student}</td><td class="border p-2" contenteditable="true">${r.assess}</td><td class="border p-2" contenteditable="true">${r.resources}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+function saveCurrentKmzh() { if (!state.kmzhDraft) return; store.savedKmzh.unshift(state.kmzhDraft); saveStore(); showToast(t('saveSuccess')); renderMain(); }
+function loadSavedKmzh(id) { const f = store.savedKmzh.find(x => x.id === id); if (f) { state.kmzhDraft = JSON.parse(JSON.stringify(f)); renderMain(); } }
+function exportKmzhWord() { const el = document.getElementById('kmzh-print-area'); if (!el) return; const blob = new Blob(['\ufeff', `<html><body>${el.innerHTML}
+<!-- FLOATING LESSON TIMER WIDGET -->
+<div id="lesson-timer-bar" class="hidden fixed bottom-4 left-4 z-30 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs no-print">
+  <span class="font-bold text-amber-400">⏱️</span>
+  <span id="lt-display" class="font-mono font-extrabold text-base tracking-wider">05:00</span>
+  <div class="flex gap-1">
+    <button type="button" onclick="setLessonTimer(300)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 font-semibold">5м</button>
+    <button type="button" onclick="setLessonTimer(600)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 font-semibold">10м</button>
+    <button type="button" onclick="toggleLessonTimer()" id="lt-toggle" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-bold">▶</button>
+    <button type="button" id="pwa-install-btn" onclick="installPwaApp()" title="Қосымша ретінде орнату" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 font-bold">📲</button>
+  </div>
+</div>
+
+</body></html>`], { type: 'application/msword' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'KMZH_130.doc'; a.click(); }
+
+function renderPortfolioView() {
+  const kz = state.lang === 'kz', uid = state.currentUser.id;
+  const p = store.portfolios[uid] || { fullName: state.currentUser.fullName, subject: state.currentUser.subject, category: 'Педагог-сарапшы', experience: '7', education: '', methodTheme: '', courses: '', teacherAchievements: '', studentAchievements: '', publications: '' };
+  return `<div class="space-y-6"><div class="flex justify-between no-print"><h1 class="text-2xl font-extrabold">${t('navPortfolio')}</h1><button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">🖨️ PDF</button></div><div class="grid lg:grid-cols-2 gap-6"><form id="portfolio-form" class="bg-white rounded-3xl border border-slate-200 p-6 space-y-3 text-sm no-print"><input id="pf-name" type="text" value="${p.fullName}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /><input id="pf-subj" type="text" value="${p.subject}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /><select id="pf-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">${['Педагог','Педагог-модератор','Педагог-сарапшы','Педагог-зерттеуші','Педагог-шебер'].map(c => `<option value="${c}" ${p.category===c?'selected':''}>${c}</option>`).join('')}</select><input id="pf-exp" type="number" value="${p.experience}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /><input id="pf-edu" type="text" value="${p.education}" placeholder="${kz ? 'Білімі' : 'Образование'}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /><input id="pf-theme" type="text" value="${p.methodTheme}" placeholder="${kz ? 'Әдістемелік тақырып' : 'Метод. тема'}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /><textarea id="pf-courses" rows="2" placeholder="${kz ? 'Курстар' : 'Курсы'}" class="w-full px-3 py-2 rounded-xl border border-slate-200">${p.courses}</textarea><textarea id="pf-teach" rows="2" placeholder="${kz ? 'Мұғалім жетістігі' : 'Достижения'}" class="w-full px-3 py-2 rounded-xl border border-slate-200">${p.teacherAchievements}</textarea><textarea id="pf-stud" rows="2" placeholder="${kz ? 'Оқушы жетістігі' : 'Достижения учеников'}" class="w-full px-3 py-2 rounded-xl border border-slate-200">${p.studentAchievements}</textarea><textarea id="pf-pub" rows="2" placeholder="${kz ? 'Жарияланымдар' : 'Публикации'}" class="w-full px-3 py-2 rounded-xl border border-slate-200">${p.publications}</textarea><button type="button" onclick="savePortfolio()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">${kz ? 'Сақтау' : 'Сохранить'}</button></form><div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-3 text-xs"><h2 class="text-xl font-extrabold">${p.fullName}</h2><div class="text-indigo-600 font-bold">${p.subject} • ${p.category} • ${p.experience} ${kz ? 'жыл' : 'лет'}</div><div><strong>${kz ? 'Жетістіктер:' : 'Достижения:'}</strong> ${p.teacherAchievements || '—'}</div><div><strong>${kz ? 'Оқушылар:' : 'Ученики:'}</strong> ${p.studentAchievements || '—'}</div></div></div></div>`;
+}
+function savePortfolio() { store.portfolios[state.currentUser.id] = { fullName: document.getElementById('pf-name').value, subject: document.getElementById('pf-subj').value, category: document.getElementById('pf-cat').value, experience: document.getElementById('pf-exp').value, education: document.getElementById('pf-edu').value, methodTheme: document.getElementById('pf-theme').value, courses: document.getElementById('pf-courses').value, teacherAchievements: document.getElementById('pf-teach').value, studentAchievements: document.getElementById('pf-stud').value, publications: document.getElementById('pf-pub').value }; saveStore(); showToast(t('saveSuccess')); renderMain(); }
+
+function renderAdminView() {
+  if (state.currentUser.role !== 'organizer') return '';
+  const kz = state.lang === 'kz';
+  return `<div class="space-y-6"><h1 class="text-2xl font-extrabold">${t('navAdmin')}</h1><div class="bg-white rounded-3xl border border-slate-200 p-5"><form id="admin-add-user" class="grid sm:grid-cols-5 gap-3 text-xs"><input id="nu-name" type="text" required placeholder="${kz ? 'Аты-жөні' : 'ФИО'}" class="px-3 py-2 rounded-xl border" /><input id="nu-subj" type="text" required placeholder="${kz ? 'Пәні' : 'Предмет'}" class="px-3 py-2 rounded-xl border" /><input id="nu-login" type="text" required placeholder="Логин" class="px-3 py-2 rounded-xl border" /><input id="nu-pass" type="text" required placeholder="${kz ? 'Құпиясөз' : 'Пароль'}" class="px-3 py-2 rounded-xl border" /><button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">+ ${kz ? 'Қосу' : 'Создать'}</button></form></div><div class="bg-white rounded-3xl border border-slate-200 overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 font-bold"><tr><th class="p-3">${kz ? 'Мұғалім' : 'Учитель'}</th><th class="p-3">Логин / Пароль</th><th class="p-3">${kz ? 'Мәртебесі' : 'Статус'}</th></tr></thead><tbody>${store.users.map(u => `<tr class="border-t"><td class="p-3 font-semibold">${u.fullName}</td><td class="p-3 font-mono">${u.username} / ${u.password}</td><td class="p-3">${u.id === state.currentUser.id ? 'Admin' : `<button type="button" onclick="toggleUserActive('${u.id}')" class="px-2 py-1 rounded ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${u.active ? 'OK' : 'Off'}</button>`}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+document.addEventListener('submit', (e) => { if (e.target && e.target.id === 'admin-add-user') { e.preventDefault(); const l = document.getElementById('nu-login').value.trim(); if (store.users.some(x => x.username.toLowerCase() === l.toLowerCase())) { showToast('Логин бар!', 'error'); return; } store.users.push({ id: 'u_' + Date.now(), username: l, password: document.getElementById('nu-pass').value, fullName: document.getElementById('nu-name').value.trim(), subject: document.getElementById('nu-subj').value.trim(), role: 'teacher', active: true }); saveStore(); showToast(t('saveSuccess')); renderMain(); } });
+function toggleUserActive(uid) { const u = store.users.find(x => x.id === uid); if (u) { u.active = !u.active; saveStore(); renderMain(); } }
+function exportBackup() { const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ustazhub130_backup.json'; a.click(); }
+function importBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (d.users) { store = d; saveStore(); showToast(t('saveSuccess')); renderMain(); } } catch (err) {} }; r.readAsText(f); }
+
+
+let ltSeconds = 300, ltRunning = false, ltInterval = null;
+function setLessonTimer(sec) {
+  ltSeconds = sec; ltRunning = false; clearInterval(ltInterval);
+  updateLtDisplay();
+  document.getElementById('lt-toggle').textContent = '▶';
+}
+function toggleLessonTimer() {
+  ltRunning = !ltRunning;
+  document.getElementById('lt-toggle').textContent = ltRunning ? '⏸' : '▶';
+  if (ltRunning) {
+    ltInterval = setInterval(() => {
+      if (ltSeconds > 0) { ltSeconds--; updateLtDisplay(); }
+      else { clearInterval(ltInterval); ltRunning = false; document.getElementById('lt-toggle').textContent = '▶'; celebrate(); showToast('🔔 Уақыт аяқталды / Время вышло!'); }
+    }, 1000);
+  } else clearInterval(ltInterval);
+}
+function updateLtDisplay() {
+  const m = String(Math.floor(ltSeconds / 60)).padStart(2, '0');
+  const sec = String(ltSeconds % 60).padStart(2, '0');
+  const el = document.getElementById('lt-display');
+  if (el) el.textContent = `${m}:${sec}`;
+}
+function downloadVisualSvg(encTitle) {
+  const wrap = document.getElementById('vis-svg-wrap');
+  if (!wrap) return;
+  const svg = wrap.querySelector('svg');
+  if (!svg) return;
+  const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'visual_aid.svg'; a.click();
+}
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.classList.remove('hidden');
+});
+function installPwaApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+  } else {
+    const kz = typeof state !== 'undefined' && state.lang === 'kk';
+    showToast(kz
+      ? 'Браузер мәзірінен (⋮ немесе ↑) «Негізгі экранға қосу» батырмасын басыңыз!'
+      : 'Нажмите в меню браузера (⋮ или ↑) «Добавить на экран Домой»!', 'info');
+  }
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+window.onload = () => { setLang(state.lang); if (state.currentUser) enterApp(); if (window.lucide) lucide.createIcons(); };
+</script>
+
+<!-- FLOATING LESSON TIMER WIDGET -->
+<div id="lesson-timer-bar" class="hidden fixed bottom-4 left-4 z-30 bg-slate-900/95 backdrop-blur text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs no-print">
+  <span class="font-bold text-amber-400">⏱️</span>
+  <span id="lt-display" class="font-mono font-extrabold text-base tracking-wider">05:00</span>
+  <div class="flex gap-1">
+    <button type="button" onclick="setLessonTimer(300)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 font-semibold">5м</button>
+    <button type="button" onclick="setLessonTimer(600)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 font-semibold">10м</button>
+    <button type="button" onclick="toggleLessonTimer()" id="lt-toggle" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-bold">▶</button>
+  </div>
+</div>
+
+</body>
+</html>
